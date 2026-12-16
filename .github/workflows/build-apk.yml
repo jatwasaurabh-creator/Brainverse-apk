@@ -1,0 +1,75 @@
+name: Build BRAINVERSE APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Add & Sync Android Platform
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Generate App Icon & Splash Screen
+        run: |
+          if [ ! -d "assets" ] || [ -z "$(find assets -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) | head -n 1)" ]; then
+            echo "No logo in assets/, skipping custom icon."
+            exit 0
+          fi
+          npm install --no-save @capacitor/assets sharp
+          node << 'EOF'
+          const fs = require('fs');
+          const path = require('path');
+          const sharp = require('sharp');
+          (async () => {
+            const files = fs.readdirSync('assets').filter(f => /\.(png|jpe?g|webp)$/i.test(f));
+            const buf = fs.readFileSync(path.join('assets', files[0]));
+            const bg = { r: 5, g: 7, b: 14, alpha: 1 };
+            await sharp(buf)
+              .resize(780, 780, { fit: 'contain', background: bg })
+              .extend({ top: 122, bottom: 122, left: 122, right: 122, background: bg })
+              .png()
+              .toFile('assets/icon-only.png');
+            await sharp(buf)
+              .resize(1100, 1100, { fit: 'contain', background: bg })
+              .extend({ top: 816, bottom: 816, left: 816, right: 816, background: bg })
+              .png()
+              .toFile('assets/splash.png');
+          })().catch(err => { console.error(err); process.exit(1); });
+          EOF
+          npx capacitor-assets generate --android --iconBackgroundColor '#05070e' --iconBackgroundColorDark '#05070e' --splashBackgroundColor '#05070e' --splashBackgroundColorDark '#05070e'
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BRAINVERSE-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          
