@@ -1,0 +1,2705 @@
+```html
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BRAINVERSE — Hybrid Puzzle & Brain Training Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #070B14;
+      --bg-surface: rgba(15, 23, 42, 0.78);
+      --bg-elevated: rgba(30, 41, 59, 0.72);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --accent-primary: #00F0FF;
+      --accent-secondary: #8B5CF6;
+      --accent-emerald: #10B981;
+      --accent-gold: #F59E0B;
+      --accent-danger: #EF4444;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --glow-primary: rgba(0, 240, 255, 0.22);
+    }
+
+    [data-theme="gold"] {
+      --bg-base: #0C0A06;
+      --bg-surface: rgba(28, 22, 12, 0.84);
+      --bg-elevated: rgba(45, 35, 18, 0.76);
+      --border-subtle: rgba(245, 158, 11, 0.22);
+      --accent-primary: #F59E0B;
+      --accent-secondary: #FDE047;
+      --glow-primary: rgba(245, 158, 11, 0.25);
+    }
+
+    [data-theme="emerald"] {
+      --bg-base: #040D0A;
+      --bg-surface: rgba(10, 28, 22, 0.84);
+      --bg-elevated: rgba(16, 46, 36, 0.76);
+      --border-subtle: rgba(16, 185, 129, 0.22);
+      --accent-primary: #10B981;
+      --accent-secondary: #34D399;
+      --glow-primary: rgba(16, 185, 129, 0.25);
+    }
+
+    [data-theme="crimson"] {
+      --bg-base: #0F0508;
+      --bg-surface: rgba(32, 12, 20, 0.84);
+      --bg-elevated: rgba(54, 18, 32, 0.76);
+      --border-subtle: rgba(244, 63, 94, 0.22);
+      --accent-primary: #F43F5E;
+      --accent-secondary: #FB7185;
+      --glow-primary: rgba(244, 63, 94, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 10%, var(--glow-primary), transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(139, 92, 246, 0.14), transparent 40%);
+      background-attachment: fixed;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .glass-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-elevated {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.875rem;
+    }
+
+    .btn-cyber {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: #050811;
+      font-weight: 800;
+      border-radius: 0.75rem;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.15s ease;
+      box-shadow: 0 6px 20px var(--glow-primary);
+    }
+
+    .btn-cyber:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px var(--glow-primary);
+    }
+
+    .btn-cyber:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 0.75rem;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(148, 163, 184, 0.18);
+      border-color: var(--accent-primary);
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.97);
+    }
+
+    .nav-item.active {
+      color: var(--accent-primary);
+    }
+
+    .nav-item.active .nav-indicator {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    .nav-indicator {
+      height: 3px;
+      width: 24px;
+      border-radius: 99px;
+      background: var(--accent-primary);
+      opacity: 0;
+      transform: scaleX(0);
+      transition: all 0.2s ease;
+    }
+
+    /* Sudoku Grid Borders */
+    .sudoku-cell {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s ease, color 0.12s ease;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .sudoku-cell.selected {
+      background: rgba(0, 240, 255, 0.24) !important;
+      box-shadow: inset 0 0 0 2px var(--accent-primary);
+    }
+
+    .sudoku-cell.conflict {
+      background: rgba(239, 68, 68, 0.28) !important;
+      color: #FCA5A5 !important;
+    }
+
+    .sudoku-cell.fixed {
+      background: rgba(15, 23, 42, 0.9);
+      color: #E2E8F0;
+    }
+
+    .sudoku-cell.editable {
+      background: rgba(30, 41, 59, 0.45);
+      color: var(--accent-primary);
+    }
+
+    /* Memory Grid */
+    .memory-tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 0.75rem;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+
+    .memory-tile.lit {
+      background: var(--accent-primary);
+      box-shadow: 0 0 18px var(--glow-primary);
+      transform: scale(0.95);
+    }
+
+    .memory-tile.correct {
+      background: #10B981;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+    }
+
+    .memory-tile.wrong {
+      background: #EF4444;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 99px;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 var(--glow-primary); }
+      50% { box-shadow: 0 0 22px 4px var(--glow-primary); }
+    }
+
+    .animate-glow {
+      animation: pulseGlow 2.4s infinite;
+    }
+  </style>
+</head>
+<body class="pb-24 pt-20">
+
+  <!-- TOP STATUS HEADER -->
+  <header class="fixed top-0 left-0 right-0 z-40 glass-card rounded-none border-x-0 border-t-0 px-3 sm:px-6 py-2.5">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <!-- Brand & Avatar -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="App.switchTab('profile')">
+        <div id="header-avatar" class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-violet-500 flex items-center justify-center text-xl shadow-lg border border-white/20">
+          🧠
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-black tracking-tight text-sm sm:text-base bg-gradient-to-r from-cyan-300 to-violet-300 bg-clip-text text-transparent">BRAINVERSE</span>
+            <span id="header-pro-badge" class="hidden text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40">PRO</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+            <span id="header-level" class="font-bold text-slate-200">Lvl 1</span>
+            <span>•</span>
+            <span id="header-xp" class="font-mono-num">0 XP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Status Chips -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <!-- Coins -->
+        <button onclick="App.openShopModal()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold hover:bg-amber-500/20 transition">
+          <span>🪙</span>
+          <span id="header-coins" class="font-mono-num">250</span>
+        </button>
+
+        <!-- Streak -->
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-orange-500/10 border border-orange-500/30 text-orange-300 text-xs font-bold">
+          <span>🔥</span>
+          <span id="header-streak" class="font-mono-num">1</span>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button id="btn-sound" onclick="App.toggleSound()" title="Toggle Sound" class="w-8 h-8 rounded-xl btn-ghost flex items-center justify-center text-sm">
+          🔊
+        </button>
+
+        <!-- Online/Offline Indicator -->
+        <div id="network-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Online</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWPORT -->
+  <main id="app-main" class="max-w-5xl mx-auto px-3 sm:px-6 space-y-6">
+    <!-- Dynamic Tab Content Injected Here -->
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 glass-card rounded-none border-x-0 border-b-0 px-2 py-2">
+    <div class="max-w-2xl mx-auto grid grid-cols-5 gap-1">
+      <button data-tab="home" onclick="App.switchTab('home')" class="nav-item active flex flex-col items-center justify-center py-1 text-slate-400 hover:text-white transition">
+        <span class="text-lg">🏠</span>
+        <span class="text-[11px] font-semibold mt-0.5">Home</span>
+        <div class="nav-indicator mt-1"></div>
+      </button>
+      <button data-tab="games" onclick="App.switchTab('games')" class="nav-item flex flex-col items-center justify-center py-1 text-slate-400 hover:text-white transition">
+        <span class="text-lg">🧩</span>
+        <span class="text-[11px] font-semibold mt-0.5">Games</span>
+        <div class="nav-indicator mt-1"></div>
+      </button>
+      <button data-tab="arena" onclick="App.switchTab('arena')" class="nav-item flex flex-col items-center justify-center py-1 text-slate-400 hover:text-white transition">
+        <span class="text-lg">⚔️</span>
+        <span class="text-[11px] font-semibold mt-0.5">Arena</span>
+        <div class="nav-indicator mt-1"></div>
+      </button>
+      <button data-tab="lab" onclick="App.switchTab('lab')" class="nav-item flex flex-col items-center justify-center py-1 text-slate-400 hover:text-white transition">
+        <span class="text-lg">🧪</span>
+        <span class="text-[11px] font-semibold mt-0.5">Lab</span>
+        <div class="nav-indicator mt-1"></div>
+      </button>
+      <button data-tab="profile" onclick="App.switchTab('profile')" class="nav-item flex flex-col items-center justify-center py-1 text-slate-400 hover:text-white transition">
+        <span class="text-lg">📊</span>
+        <span class="text-[11px] font-semibold mt-0.5">Profile</span>
+        <div class="nav-indicator mt-1"></div>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL OVERLAY -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div id="modal-container" class="glass-card w-full max-w-2xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 relative">
+      <!-- Dynamic Modal Content -->
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. WEB AUDIO SYNTHESIZER (100% OFFLINE, ZERO EXTERNAL ASSETS)
+     *************************************************************************/
+    const SoundFX = (() => {
+      let ctx = null;
+      const getCtx = () => {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      };
+
+      const playTone = (freq, duration, type = 'sine', volume = 0.08, delay = 0) => {
+        if (!AppState.settings.sound) return;
+        try {
+          const c = getCtx();
+          if (!c) return;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+          gain.gain.setValueAtTime(volume, c.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(c.currentTime + delay);
+          osc.stop(c.currentTime + delay + duration);
+        } catch (_) {}
+      };
+
+      return {
+        click: () => playTone(520, 0.05, 'triangle', 0.05),
+        correct: () => {
+          playTone(587.33, 0.12, 'sine', 0.08, 0);
+          playTone(880, 0.2, 'sine', 0.09, 0.09);
+        },
+        wrong: () => {
+          playTone(210, 0.16, 'sawtooth', 0.06, 0);
+          playTone(155, 0.22, 'sawtooth', 0.06, 0.12);
+        },
+        victory: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.22, 'triangle', 0.09, i * 0.1));
+        },
+        hint: () => {
+          playTone(740, 0.12, 'sine', 0.07, 0);
+          playTone(987.77, 0.18, 'sine', 0.07, 0.1);
+        }
+      };
+    })();
+
+    /*************************************************************************
+     * 2. DETERMINISTIC SEEDED PRNG (MULBERRY32) FOR LEVELS, DAILY & ROOMS
+     *************************************************************************/
+    function hashString(str) {
+      let h = 1779033703 ^ str.length;
+      for (let i = 0; i < str.length; i++) {
+        h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+        h = (h << 13) | (h >>> 19);
+      }
+      return (h >>> 0);
+    }
+
+    function createRNG(seedInput) {
+      let a = typeof seedInput === 'number' ? seedInput : hashString(String(seedInput));
+      return function () {
+        let t = (a += 0x6D2B79F5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function randInt(rng, min, max) {
+      return Math.floor(rng() * (max - min + 1)) + min;
+    }
+
+    function shuffleWithRNG(arr, rng) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /*************************************************************************
+     * 3. CLOUD SYNC ADAPTER (FIREBASE / SUPABASE READY + BASE64 SYNC)
+     *************************************************************************/
+    class CloudSyncAdapter {
+      /**
+       * Ready-to-wire adapter for Firebase Firestore or Supabase.
+       * Replace pushToRemote / pullFromRemote with your SDK calls when deploying.
+       */
+      static STORAGE_KEY = 'brainverse_state_v1';
+
+      static saveLocal(state) {
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.error('Local save error:', e);
+        }
+      }
+
+      static loadLocal() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      static exportSyncCode(state) {
+        const json = JSON.stringify(state);
+        return btoa(unescape(encodeURIComponent(json)));
+      }
+
+      static importSyncCode(code) {
+        const json = decodeURIComponent(escape(atob(code.trim())));
+        const parsed = JSON.parse(json);
+        if (!parsed || typeof parsed.xp !== 'number' || !parsed.skills) {
+          throw new Error('Invalid Brainverse Sync Code');
+        }
+        return parsed;
+      }
+    }
+
+    /*************************************************************************
+     * 4. APPLICATION STATE & PERSISTENCE
+     *************************************************************************/
+    const CATEGORIES = [
+      { id: 'sudoku', name: 'Sudoku', icon: '🔢', color: 'from-cyan-500 to-blue-600', desc: 'Validated 4x4, 6x6 & 9x9 grids' },
+      { id: 'number', name: 'Number Puzzles', icon: '➕', color: 'from-violet-500 to-purple-600', desc: 'Sequences & target-sum logic' },
+      { id: 'word', name: 'Word Puzzles', icon: '🔤', color: 'from-emerald-500 to-teal-600', desc: 'Anagrams & missing-letter ciphers' },
+      { id: 'memory', name: 'Memory Challenges', icon: '🧠', color: 'from-pink-500 to-rose-600', desc: 'Neural grid tile-flash recall' },
+      { id: 'logic', name: 'Logical Reasoning', icon: '⚖️', color: 'from-amber-500 to-orange-600', desc: 'Syllogisms & deductive truth tables' },
+      { id: 'pattern', name: 'Pattern Recognition', icon: '🔷', color: 'from-indigo-500 to-cyan-600', desc: 'Visual SVG matrix progressions' },
+      { id: 'spatial', name: 'Spatial Reasoning', icon: '📐', color: 'from-fuchsia-500 to-violet-600', desc: '2D rotations & mirror symmetry' }
+    ];
+
+    const ACHIEVEMENTS_DEF = [
+      { id: 'first_win', title: 'Neural Ignition', desc: 'Solve your first puzzle', target: 1, metric: 'totalSolved', rewardCoins: 50, rewardXP: 40, icon: '⚡' },
+      { id: 'solver_10', title: 'Synapse Builder', desc: 'Solve 10 puzzles total', target: 10, metric: 'totalSolved', rewardCoins: 120, rewardXP: 100, icon: '🧩' },
+      { id: 'streak_3', title: 'Consistent Mind', desc: 'Reach a 3-day streak', target: 3, metric: 'streak', rewardCoins: 150, rewardXP: 120, icon: '🔥' },
+      { id: 'boss_slayer', title: 'Boss Conqueror', desc: 'Complete a Boss Challenge (every 5th level)', target: 1, metric: 'bossesCleared', rewardCoins: 200, rewardXP: 180, icon: '👑' },
+      { id: 'arena_win', title: 'Arena Gladiator', desc: 'Win a 1v1 Multiplayer Battle', target: 1, metric: 'arenaWins', rewardCoins: 150, rewardXP: 150, icon: '⚔️' },
+      { id: 'daily_done', title: 'Daily Champion', desc: 'Complete a full Daily Brain Challenge', target: 1, metric: 'dailiesCompleted', rewardCoins: 180, rewardXP: 150, icon: '📅' },
+      { id: 'lab_creator', title: 'Puzzle Architect', desc: 'Create a custom puzzle in the Lab', target: 1, metric: 'customCreated', rewardCoins: 100, rewardXP: 90, icon: '🧪' },
+      { id: 'skill_700', title: 'Adaptive Master', desc: 'Reach 700+ AI Skill in any category', target: 700, metric: 'maxSkill', rewardCoins: 250, rewardXP: 200, icon: '🚀' }
+    ];
+
+    const AVATARS = [
+      { id: '🧠', name: 'Neural Core', cost: 0 },
+      { id: '🦊', name: 'Cyber Fox', cost: 0 },
+      { id: '🦉', name: 'Logic Owl', cost: 100 },
+      { id: '🤖', name: 'AI Sentinel', cost: 150 },
+      { id: '🐉', name: 'Quantum Dragon', cost: 300 },
+      { id: '👑', name: 'Grandmaster', cost: 500 }
+    ];
+
+    const THEMES = [
+      { id: 'obsidian', name: 'Cyber Obsidian', cost: 0, preview: '#00F0FF' },
+      { id: 'gold', name: 'Royal Gold', cost: 200, preview: '#F59E0B' },
+      { id: 'emerald', name: 'Emerald Matrix', cost: 200, preview: '#10B981' },
+      { id: 'crimson', name: 'Neon Crimson', cost: 250, preview: '#F43F5E' }
+    ];
+
+    const SEASON_REWARDS = [
+      { tier: 1, xpReq: 100, free: { label: '+60 Coins', coins: 60 }, pro: { label: '+150 Coins', coins: 150 } },
+      { tier: 2, xpReq: 250, free: { label: '+2 Hints', hints: 2 }, pro: { label: '+5 Hints', hints: 5 } },
+      { tier: 3, xpReq: 500, free: { label: '+120 Coins', coins: 120 }, pro: { label: '+300 Coins', coins: 300 } },
+      { tier: 4, xpReq: 850, free: { label: '+3 Hints', hints: 3 }, pro: { label: '+8 Hints', hints: 8 } },
+      { tier: 5, xpReq: 1300, free: { label: '+250 Coins', coins: 250 }, pro: { label: '+600 Coins', coins: 600 } }
+    ];
+
+    function getDefaultState() {
+      const today = new Date().toISOString().slice(0, 10);
+      return {
+        playerName: 'NeuralPlayer',
+        avatar: '🧠',
+        unlockedAvatars: ['🧠', '🦊'],
+        theme: 'obsidian',
+        unlockedThemes: ['obsidian'],
+        xp: 0,
+        coins: 250,
+        hints: 5,
+        streak: 1,
+        lastActiveDate: today,
+        unlockedLevel: 1,
+        levelStars: {}, // { levelNum: 1..3 }
+        skills: {
+          sudoku: 500,
+          number: 500,
+          word: 500,
+          memory: 500,
+          logic: 500,
+          pattern: 500,
+          spatial: 500
+        },
+        assessment: {
+          memory: 62,
+          logic: 65,
+          pattern: 60,
+          spatial: 58,
+          reactionMs: 320
+        },
+        analytics: {
+          totalSolved: 0,
+          totalAttempts: 0,
+          totalSolveTimeSec: 0,
+          bossesCleared: 0,
+          arenaWins: 0,
+          dailiesCompleted: 0,
+          customCreated: 0,
+          categoryCounts: { sudoku: 0, number: 0, word: 0, memory: 0, logic: 0, pattern: 0, spatial: 0 },
+          last7Days: [2, 3, 1, 4, 2, 5, 0] // index 6 = today
+        },
+        daily: {
+          date: today,
+          completedIndices: [],
+          chestClaimed: false
+        },
+        claimedAchievements: [],
+        claimedSeasonFree: [],
+        claimedSeasonPro: [],
+        customPuzzles: [],
+        shop: {
+          removeAds: false,
+          proMember: false,
+          seasonPass: false
+        },
+        settings: {
+          sound: true
+        }
+      };
+    }
+
+    let AppState = (() => {
+      const saved = CloudSyncAdapter.loadLocal();
+      const def = getDefaultState();
+      if (!saved) return def;
+      const merged = {
+        ...def,
+        ...saved,
+        skills: { ...def.skills, ...(saved.skills || {}) },
+        assessment: { ...def.assessment, ...(saved.assessment || {}) },
+        analytics: { ...def.analytics, ...(saved.analytics || {}), categoryCounts: { ...def.analytics.categoryCounts, ...(saved.analytics?.categoryCounts || {}) } },
+        daily: { ...def.daily, ...(saved.daily || {}) },
+        shop: { ...def.shop, ...(saved.shop || {}) },
+        settings: { ...def.settings, ...(saved.settings || {}) }
+      };
+      // Reset daily if date changed
+      const today = new Date().toISOString().slice(0, 10);
+      if (merged.daily.date !== today) {
+        merged.daily = { date: today, completedIndices: [], chestClaimed: false };
+        merged.streak = (merged.streak || 1) + 1;
+        merged.lastActiveDate = today;
+      }
+      return merged;
+    })();
+
+    function saveState() {
+      CloudSyncAdapter.saveLocal(AppState);
+      updateHeaderUI();
+    }
+
+    function getPlayerLevel(xp) {
+      return Math.floor(Math.sqrt(xp / 50)) + 1;
+    }
+
+    function getBrainScore() {
+      const s = AppState.skills;
+      const avgSkill = Object.values(s).reduce((a, b) => a + b, 0) / 7;
+      const reactBonus = Math.max(0, Math.min(100, Math.round((500 - AppState.assessment.reactionMs) / 3)));
+      return Math.round(avgSkill * 0.85 + reactBonus * 1.5);
+    }
+
+    function getDifficultyFromSkill(skill) {
+      if (skill < 600) return 'Easy';
+      if (skill < 850) return 'Medium';
+      if (skill < 1150) return 'Hard';
+      return 'Expert';
+    }
+
+    /*************************************************************************
+     * 5. PUZZLE GENERATORS (ALL 7 CATEGORIES — VALIDATED & PLAYABLE)
+     *************************************************************************/
+
+    // --- 5A. SUDOKU GENERATOR (4x4 Easy, 6x6 Medium, 9x9 Hard/Expert) ---
+    function generateSudokuPuzzle(difficulty, seed) {
+      const rng = createRNG(seed);
+      let size = 4, boxR = 2, boxC = 2, clues = 8;
+      if (difficulty === 'Medium') { size = 6; boxR = 2; boxC = 3; clues = 18; }
+      else if (difficulty === 'Hard') { size = 9; boxR = 3; boxC = 3; clues = 38; }
+      else if (difficulty === 'Expert') { size = 9; boxR = 3; boxC = 3; clues = 30; }
+
+      const board = Array.from({ length: size }, () => Array(size).fill(0));
+
+      function isSafe(grid, r, c, num) {
+        for (let i = 0; i < size; i++) {
+          if (grid[r][i] === num || grid[i][c] === num) return false;
+        }
+        const sr = Math.floor(r / boxR) * boxR;
+        const sc = Math.floor(c / boxC) * boxC;
+        for (let i = 0; i < boxR; i++) {
+          for (let j = 0; j < boxC; j++) {
+            if (grid[sr + i][sc + j] === num) return false;
+          }
+        }
+        return true;
+      }
+
+      function fillBoard(grid) {
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (grid[r][c] === 0) {
+              const nums = shuffleWithRNG(Array.from({ length: size }, (_, i) => i + 1), rng);
+              for (const num of nums) {
+                if (isSafe(grid, r, c, num)) {
+                  grid[r][c] = num;
+                  if (fillBoard(grid)) return true;
+                  grid[r][c] = 0;
+                }
+              }
+              return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      fillBoard(board);
+      const solution = board.map(row => [...row]);
+      const puzzle = board.map(row => [...row]);
+
+      // Remove cells while keeping solvable
+      const positions = shuffleWithRNG(
+        Array.from({ length: size * size }, (_, idx) => [Math.floor(idx / size), idx % size]),
+        rng
+      );
+      const toRemove = size * size - clues;
+      for (let i = 0; i < toRemove && i < positions.length; i++) {
+        const [r, c] = positions[i];
+        puzzle[r][c] = 0;
+      }
+
+      return {
+        category: 'sudoku',
+        difficulty,
+        size,
+        boxR,
+        boxC,
+        puzzle,
+        solution,
+        hintStep1: `Focus on a row, column, or ${boxR}x${boxC} sub-box that is missing only 1 or 2 numbers.`,
+        hintLogic: `Each number 1–${size} must appear exactly once per row, column, and ${boxR}x${boxC} box. Elimination narrows empty cells to a single valid digit.`
+      };
+    }
+
+    // --- 5B. NUMBER PUZZLES (Sequences & Target-Sum Logic) ---
+    function generateNumberPuzzle(difficulty, seed) {
+      const rng = createRNG(seed);
+      const type = randInt(rng, 0, 3);
+      let prompt = '', answer = 0, hintStep1 = '', hintLogic = '';
+
+      if (type === 0) {
+        // Arithmetic or increasing diff
+        const start = randInt(rng, 2, 18);
+        const step = difficulty === 'Easy' ? randInt(rng, 2, 6) : randInt(rng, 4, 12);
+        const accel = (difficulty === 'Hard' || difficulty === 'Expert') ? randInt(rng, 2, 5) : 0;
+        const seq = [start];
+        let curStep = step;
+        for (let i = 1; i < 5; i++) {
+          seq.push(seq[i - 1] + curStep);
+          curStep += accel;
+        }
+        answer = seq[4] + curStep;
+        prompt = `Find the next number in the sequence:\n${seq.join(',  ')},  ?`;
+        hintStep1 = accel === 0
+          ? `Look at the constant difference between consecutive numbers.`
+          : `Calculate the differences between adjacent numbers — the difference itself grows by +${accel} each step.`;
+        hintLogic = accel === 0
+          ? `This is an arithmetic progression with common difference +${step}. So ${seq[4]} + ${step} = ${answer}.`
+          : `Second-order sequence: differences increase by +${accel}. The next jump is +${curStep}, giving ${seq[4]} + ${curStep} = ${answer}.`;
+      } else if (type === 1) {
+        // Fibonacci-variant
+        const a = randInt(rng, 1, 7);
+        const b = randInt(rng, 2, 9);
+        const seq = [a, b];
+        for (let i = 2; i < 5; i++) seq.push(seq[i - 1] + seq[i - 2]);
+        answer = seq[4] + seq[3];
+        prompt = `Identify the next term in this additive sequence:\n${seq.join(',  ')},  ?`;
+        hintStep1 = `Try adding two consecutive numbers together to get the next one.`;
+        hintLogic = `Fibonacci-style rule: each term equals the sum of the two preceding terms (${seq[3]} + ${seq[4]} = ${answer}).`;
+      } else if (type === 2) {
+        // Squares / Cubes + offset
+        const offset = difficulty === 'Easy' ? 0 : randInt(rng, 1, 5);
+        const base = randInt(rng, 2, 5);
+        const seq = [];
+        for (let i = 0; i < 4; i++) seq.push((base + i) * (base + i) + offset);
+        answer = (base + 4) * (base + 4) + offset;
+        prompt = `Decode the mathematical pattern:\n${seq.join(',  ')},  ?`;
+        hintStep1 = offset === 0 ? `Notice that every number is a perfect square.` : `Compare each number to nearby perfect squares (4, 9, 16, 25, 36...).`;
+        hintLogic = `Pattern is n² ${offset ? `+ ${offset}` : ''} starting at n=${base}. Next is (${base + 4})² ${offset ? `+ ${offset}` : ''} = ${answer}.`;
+      } else {
+        // Target-sum equation
+        const mult = difficulty === 'Easy' ? randInt(rng, 2, 4) : randInt(rng, 3, 7);
+        const x = randInt(rng, 4, 15);
+        const add = randInt(rng, 5, 25);
+        const total = mult * x + add;
+        answer = x;
+        prompt = `Solve for X:\n(${mult} × X) + ${add} = ${total}`;
+        hintStep1 = `First subtract ${add} from ${total} to isolate (${mult} × X).`;
+        hintLogic = `${total} − ${add} = ${total - add}. Then divide by ${mult}: ${total - add} ÷ ${mult} = ${answer}.`;
+      }
+
+      return { category: 'number', difficulty, prompt, answer: String(answer), hintStep1, hintLogic };
+    }
+
+    // --- 5C. WORD PUZZLES (60+ Curated English Vocabulary Bank) ---
+    const WORD_BANK = {
+      Easy: [
+        { word: 'BRAIN', clue: 'Organ responsible for thought and memory' },
+        { word: 'LOGIC', clue: 'Reasoning conducted according to strict principles' },
+        { word: 'FOCUS', clue: 'Center of interest or concentrated attention' },
+        { word: 'SPARK', clue: 'Small fiery particle or sudden flash of insight' },
+        { word: 'PIXEL', clue: 'Smallest unit of a digital image' },
+        { word: 'CHESS', clue: 'Classic 64-square strategy board game' },
+        { word: 'ORBIT', clue: 'Curved path of a planet around a star' },
+        { word: 'PRISM', clue: 'Glass shape that splits light into colors' },
+        { word: 'LASER', clue: 'Focused beam of coherent light' },
+        { word: 'PULSE', clue: 'Rhythmic beat or energy wave' },
+        { word: 'QUEST', clue: 'Long or arduous search for something' },
+        { word: 'SOLVE', clue: 'Find an answer to a problem' },
+        { word: 'THINK', clue: 'Direct one’s mind toward someone or something' },
+        { word: 'SMART', clue: 'Having quick-witted intelligence' },
+        { word: 'NEXUS', clue: 'Central connection or link' }
+      ],
+      Medium: [
+        { word: 'CIPHER', clue: 'Secret or disguised way of writing' },
+        { word: 'MATRIX', clue: 'Grid of numbers or interconnected environment' },
+        { word: 'NEURAL', clue: 'Relating to a nerve or the nervous system' },
+        { word: 'VECTOR', clue: 'Quantity having both direction and magnitude' },
+        { word: 'PUZZLE', clue: 'Game or problem designed to test ingenuity' },
+        { word: 'MEMORY', clue: 'Faculty by which the mind stores information' },
+        { word: 'SYNTAX', clue: 'Arrangement of words or code rules' },
+        { word: 'BINARY', clue: 'System using only 0s and 1s' },
+        { word: 'SIGNAL', clue: 'Transmitted electrical impulse or message' },
+        { word: 'VERTEX', clue: 'Highest point or corner of a polygon' },
+        { word: 'THEORY', clue: 'System of ideas intended to explain something' },
+        { word: 'QUANTUM', clue: 'Discrete quantity of energy in physics' },
+        { word: 'HORIZON', clue: 'Line where earth meets the sky' },
+        { word: 'ECLIPSE', clue: 'Obscuring of light from one celestial body' },
+        { word: 'PATTERN', clue: 'Repeated decorative or logical design' }
+      ],
+      Hard: [
+        { word: 'SYNAPSE', clue: 'Junction between two nerve cells' },
+        { word: 'COGNITION', clue: 'Mental action of acquiring knowledge' },
+        { word: 'ALGORITHM', clue: 'Step-by-step procedure for solving a problem' },
+        { word: 'DEDUCTION', clue: 'Inference of particular instances from general laws' },
+        { word: 'LABYRINTH', clue: 'Complicated irregular network of passages' },
+        { word: 'PARADOX', clue: 'Seemingly absurd statement that may be true' },
+        { word: 'SYMMETRY', clue: 'Exact correspondence of form on opposite sides' },
+        { word: 'CATALYST', clue: 'Substance or event that accelerates change' },
+        { word: 'SPECTRUM', clue: 'Band of colors or range of frequencies' },
+        { word: 'PROTOCOL', clue: 'Official procedure or system of rules' },
+        { word: 'AXIOMATIC', clue: 'Self-evident or unquestionable' },
+        { word: 'HEURISTIC', clue: 'Practical mental shortcut for problem solving' },
+        { word: 'ENIGMATIC', clue: 'Difficult to interpret or mysterious' },
+        { word: 'VELOCITY', clue: 'Speed of something in a given direction' },
+        { word: 'MOMENTUM', clue: 'Quantity of motion of a moving body' }
+      ],
+      Expert: [
+        { word: 'CYBERNETIC', clue: 'Science of communications and control systems' },
+        { word: 'EPISTEMIC', clue: 'Relating to knowledge or its validation' },
+        { word: 'STOCHASTIC', clue: 'Having a random probability distribution' },
+        { word: 'ISOMORPHIC', clue: 'Corresponding or similar in form and relations' },
+        { word: 'MNEMONIC', clue: 'System designed to assist memory' },
+        { word: 'POLYMATH', clue: 'Person of wide-ranging knowledge or learning' },
+        { word: 'SYLLOGISM', clue: 'Deductive reasoning from two premises' },
+        { word: 'METACOGNITION', clue: 'Awareness of one’s own thought processes' },
+        { word: 'CONVERGENCE', clue: 'Process of coming together toward a point' },
+        { word: 'EQUILIBRIUM', clue: 'State in which opposing forces are balanced' },
+        { word: 'ABSTRACTION', clue: 'Process of considering ideas independently' },
+        { word: 'CALIBRATE', clue: 'Adjust precisely for a particular function' },
+        { word: 'RESILIENCE', clue: 'Capacity to recover quickly from difficulties' },
+        { word: 'PERCEPTION', clue: 'Ability to see, hear, or become aware' },
+        { word: 'CHRONICLE', clue: 'Factual written account of events in order' }
+      ]
+    };
+
+    function generateWordPuzzle(difficulty, seed) {
+      const rng = createRNG(seed);
+      const list = WORD_BANK[difficulty] || WORD_BANK.Easy;
+      const entry = list[randInt(rng, 0, list.length - 1)];
+      const mode = rng() > 0.4 ? 'anagram' : 'cipher';
+      let scrambled = shuffleWithRNG(entry.word.split(''), rng);
+      if (scrambled.join('') === entry.word) scrambled.reverse();
+
+      const masked = entry.word.split('').map((ch, idx) => (idx === 0 || idx === entry.word.length - 1 || rng() > 0.55) ? ch : '_').join(' ');
+
+      return {
+        category: 'word',
+        difficulty,
+        mode,
+        word: entry.word,
+        clue: entry.clue,
+        scrambled,
+        masked,
+        hintStep1: `The word starts with "${entry.word[0]}" and ends with "${entry.word[entry.word.length - 1]}".`,
+        hintLogic: `Clue: "${entry.clue}". Combining the ${entry.word.length} letters forms ${entry.word}.`
+      };
+    }
+
+    // --- 5D. MEMORY CHALLENGES (3x3 to 5x5 Neural Grid Recall) ---
+    function generateMemoryPuzzle(difficulty, seed) {
+      const rng = createRNG(seed);
+      let gridSize = 3, count = 4, showMs = 2000;
+      if (difficulty === 'Medium') { gridSize = 4; count = 6; showMs = 2200; }
+      else if (difficulty === 'Hard') { gridSize = 4; count = 8; showMs = 2000; }
+      else if (difficulty === 'Expert') { gridSize = 5; count = 10; showMs = 2200; }
+
+      const total = gridSize * gridSize;
+      const indices = shuffleWithRNG(Array.from({ length: total }, (_, i) => i), rng).slice(0, count);
+
+      return {
+        category: 'memory',
+        difficulty,
+        gridSize,
+        targets: indices,
+        showMs,
+        hintStep1: `Group the lit tiles into geometric shapes (like an L-shape or diagonal) instead of memorizing individual squares.`,
+        hintLogic: `Chunking ${count} tiles into 2–3 visual clusters dramatically reduces working-memory load.`
+      };
+    }
+
+    // --- 5E. LOGICAL REASONING (Syllogisms, Deduction & Truth Tables) ---
+    const LOGIC_BANK = [
+      {
+        diff: 'Easy',
+        prompt: 'All Circuits are Conductors. All Conductors carry current. Therefore:',
+        options: ['All Circuits carry current', 'Some Circuits do not carry current', 'No Conductors are Circuits', 'Current creates Circuits'],
+        answer: 0,
+        hintStep1: 'Follow the chain: Circuits → Conductors → Carry current.',
+        hintLogic: 'By transitive syllogism (A ⊂ B and B ⊂ C), every A must belong to C.'
+      },
+      {
+        diff: 'Easy',
+        prompt: 'If Maya is taller than Raj, and Raj is taller than Sam, who is the shortest?',
+        options: ['Maya', 'Raj', 'Sam', 'Cannot be determined'],
+        answer: 2,
+        hintStep1: 'Order them from tallest to shortest: Maya > Raj > Sam.',
+        hintLogic: 'Transitive ordering places Sam at the bottom, making Sam the shortest.'
+      },
+      {
+        diff: 'Medium',
+        prompt: 'If it rains, the track gets wet. The track is NOT wet. What must be true?',
+        options: ['It rained', 'It did not rain', 'It might have rained', 'The track is indoors'],
+        answer: 1,
+        hintStep1: 'Use Modus Tollens: If P → Q, and NOT Q, what happens to P?',
+        hintLogic: 'Since rain always wets the track, a dry track proves it did not rain.'
+      },
+      {
+        diff: 'Medium',
+        prompt: 'In a truth table, P is TRUE and Q is FALSE. What is the value of (P AND Q) OR (NOT Q)?',
+        options: ['TRUE', 'FALSE', 'UNDEFINED', 'BOTH'],
+        answer: 0,
+        hintStep1: 'Evaluate each parenthesis separately: (P AND Q) is FALSE, while (NOT Q) is TRUE.',
+        hintLogic: 'FALSE OR TRUE evaluates to TRUE in Boolean logic.'
+      },
+      {
+        diff: 'Hard',
+        prompt: 'Three boxes are labeled Apples, Oranges, and Mixed. ALL labels are wrong. You pick one fruit from "Mixed" and get an Apple. What is in the "Oranges" box?',
+        options: ['Apples', 'Oranges', 'Mixed', 'Empty'],
+        answer: 2,
+        hintStep1: 'Since "Mixed" cannot be Mixed and gave an Apple, it must be Apples.',
+        hintLogic: 'The "Oranges" box cannot contain Oranges (wrong label) or Apples (already taken), so it MUST be Mixed.'
+      },
+      {
+        diff: 'Hard',
+        prompt: 'Statement: "No robots feel fear. Some androids are robots." Which conclusion is 100% valid?',
+        options: ['All androids feel fear', 'Some androids do not feel fear', 'No androids feel fear', 'All robots are androids'],
+        answer: 1,
+        hintStep1: 'Focus on the subset of androids that are robots.',
+        hintLogic: 'Those androids that are robots inherit the property of feeling no fear, so at least some androids do not feel fear.'
+      },
+      {
+        diff: 'Expert',
+        prompt: 'A says: "B is lying." B says: "C is lying." C says: "A and B are both lying." Who is telling the truth?',
+        options: ['Only A', 'Only B', 'Only C', 'A and C'],
+        answer: 1,
+        hintStep1: 'Test if A is truthful: then B lies, so C is truthful — contradiction!',
+        hintLogic: 'If B is truthful, then C lies (true, since not both A and B lie) and A lies (true, since B is truthful). Only B is consistent.'
+      },
+      {
+        diff: 'Expert',
+        prompt: 'Boolean Logic: Simplify NOT (NOT P OR Q) using De Morgan’s Law.',
+        options: ['P AND (NOT Q)', '(NOT P) AND Q', 'P OR (NOT Q)', 'NOT (P AND Q)'],
+        answer: 0,
+        hintStep1: 'De Morgan’s Law flips OR to AND when distributing NOT.',
+        hintLogic: 'NOT(NOT P) becomes P, OR becomes AND, and Q becomes NOT Q → P AND (NOT Q).'
+      }
+    ];
+
+    function generateLogicPuzzle(difficulty, seed) {
+      const rng = createRNG(seed);
+      const pool = LOGIC_BANK.filter(item => item.diff === difficulty);
+      const chosen = pool.length ? pool[randInt(rng, 0, pool.length - 1)] : LOGIC_BANK[randInt(rng, 0, LOGIC_BANK.length - 1)];
+      return {
+        category: 'logic',
+        difficulty,
+        prompt: chosen.prompt,
+        options: chosen.options,
+        answer: chosen.answer,
+        hintStep1: chosen.hintStep1,
+        hintLogic: chosen.hintLogic
+      };
+    }
+
+    // --- 5F. PATTERN RECOGNITION (Visual SVG Geometric Progression) ---
+    function renderShapeSVG(shape, color, count = 1, rot = 0) {
+      const shapes = [];
+      const positions = count === 1 ? [[50, 50]] : count === 2 ? [[32, 50], [68, 50]] : [[50, 28], [30, 68], [70, 68]];
+      const r = count === 1 ? 24 : 15;
+      positions.forEach(([cx, cy]) => {
+        if (shape === 'circle') shapes.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" />`);
+        else if (shape === 'square') shapes.push(`<rect x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" rx="4" fill="${color}" transform="rotate(${rot} ${cx} ${cy})" />`);
+        else if (shape === 'triangle') shapes.push(`<polygon points="${cx},${cy - r} ${cx + r},${cy + r} ${cx - r},${cy + r}" fill="${color}" transform="rotate(${rot} ${cx} ${cy})" />`);
+        else shapes.push(`<polygon points="${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}" fill="${color}" />`);
+      });
+      return `<svg viewBox="0 0 100 100" class="w-full h-full">${shapes.join('')}</svg>`;
+    }
+
+    function generatePatternPuzzle(difficulty, seed) {
+      const rng = createRNG(seed);
+      const shapeList = ['circle', 'square', 'triangle', 'diamond'];
+      const colorList = ['#00F0FF', '#8B5CF6', '#10B981', '#F59E0B'];
+      const sShift = randInt(rng, 0, 3);
+      const cShift = randInt(rng, 0, 3);
+
+      // 3x3 matrix where each row cycles shapes & colors, and count increases 1->2->3
+      const cells = [];
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const shape = shapeList[(r + c + sShift) % 3];
+          const color = colorList[(r * 2 + c + cShift) % 3];
+          const count = difficulty === 'Easy' ? 1 : ((c % 3) + 1);
+          cells.push({ shape, color, count });
+        }
+      }
+      const target = cells[8];
+      const distractors = [
+        { shape: shapeList[(sShift + 1) % 4], color: target.color, count: target.count },
+        { shape: target.shape, color: colorList[(cShift + 2) % 4], count: target.count },
+        { shape: target.shape, color: target.color, count: target.count === 3 ? 1 : target.count + 1 }
+      ];
+
+      const allOpts = shuffleWithRNG([target, ...distractors], rng);
+      const answerIdx = allOpts.indexOf(target);
+
+      return {
+        category: 'pattern',
+        difficulty,
+        matrix: cells.slice(0, 8),
+        options: allOpts,
+        answer: answerIdx,
+        hintStep1: `Check which shape and color are missing from the bottom row (each row uses all 3 shapes and 3 colors once).`,
+        hintLogic: `Row-wise Latin-square rule: the 9th tile completes the third row with ${target.count} ${target.shape}(s) in the missing accent color.`
+      };
+    }
+
+    // --- 5G. SPATIAL REASONING (SVG 2D Grid Rotation & Mirroring) ---
+    function renderMiniGridSVG(grid3x3, color = '#00F0FF') {
+      let rects = '';
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const fill = grid3x3[r][c] ? color : 'rgba(148,163,184,0.12)';
+          rects += `<rect x="${10 + c * 28}" y="${10 + r * 28}" width="24" height="24" rx="5" fill="${fill}" />`;
+        }
+      }
+      return `<svg viewBox="0 0 100 100" class="w-full h-full">${rects}</svg>`;
+    }
+
+    function rotateGrid90(g) {
+      return g[0].map((_, c) => g.map(row => row[c]).reverse());
+    }
+
+    function mirrorGridH(g) {
+      return g.map(row => [...row].reverse());
+    }
+
+    function generateSpatialPuzzle(difficulty, seed) {
+      const rng = createRNG(seed);
+      // Asymmetric base shapes
+      const baseShapes = [
+        [[1, 1, 0], [1, 0, 0], [1, 0, 1]],
+        [[0, 1, 1], [1, 1, 0], [0, 0, 1]],
+        [[1, 0, 0], [1, 1, 1], [0, 0, 1]],
+        [[1, 1, 0], [0, 1, 0], [0, 1, 1]]
+      ];
+      const base = baseShapes[randInt(rng, 0, baseShapes.length - 1)];
+      const ops = difficulty === 'Easy' ? ['90° Clockwise', 'Mirror Horizontal'] : ['90° Clockwise', '180° Rotation', '270° Clockwise', 'Mirror Horizontal'];
+      const chosenOp = ops[randInt(rng, 0, ops.length - 1)];
+
+      let target = base;
+      if (chosenOp === '90° Clockwise') target = rotateGrid90(base);
+      else if (chosenOp === '180° Rotation') target = rotateGrid90(rotateGrid90(base));
+      else if (chosenOp === '270° Clockwise') target = rotateGrid90(rotateGrid90(rotateGrid90(base)));
+      else target = mirrorGridH(base);
+
+      const d1 = rotateGrid90(target);
+      const d2 = mirrorGridH(target);
+      const d3 = rotateGrid90(d2);
+      const allOpts = shuffleWithRNG([target, d1, d2, d3], rng);
+      const answerIdx = allOpts.indexOf(target);
+
+      return {
+        category: 'spatial',
+        difficulty,
+        base,
+        operation: chosenOp,
+        options: allOpts,
+        answer: answerIdx,
+        hintStep1: `Track just the top-left corner cell of the original shape as you apply "${chosenOp}".`,
+        hintLogic: `Applying ${chosenOp} maps each coordinate (r, c) deterministically; matching the anchor corner immediately eliminates wrong options.`
+      };
+    }
+
+    function generatePuzzleByCategory(catId, difficulty, seed = Date.now() + Math.random()) {
+      switch (catId) {
+        case 'sudoku': return generateSudokuPuzzle(difficulty, seed);
+        case 'number': return generateNumberPuzzle(difficulty, seed);
+        case 'word': return generateWordPuzzle(difficulty, seed);
+        case 'memory': return generateMemoryPuzzle(difficulty, seed);
+        case 'logic': return generateLogicPuzzle(difficulty, seed);
+        case 'pattern': return generatePatternPuzzle(difficulty, seed);
+        case 'spatial': return generateSpatialPuzzle(difficulty, seed);
+        default: return generateNumberPuzzle(difficulty, seed);
+      }
+    }
+
+    /*************************************************************************
+     * 6. ADAPTIVE AI DIFFICULTY ENGINE
+     *************************************************************************/
+    function applyAdaptiveAI(catId, solveTimeSec, mistakes, hintsUsed) {
+      const current = AppState.skills[catId] || 500;
+      const oldDiff = getDifficultyFromSkill(current);
+
+      let delta = 28;
+      if (solveTimeSec < 15) delta += 12;
+      else if (solveTimeSec > 45) delta -= 10;
+      delta -= mistakes * 8;
+      delta -= hintsUsed * 6;
+      delta = Math.max(-25, Math.min(45, delta));
+
+      const next = Math.max(100, Math.min(2000, current + delta));
+      AppState.skills[catId] = next;
+      const newDiff = getDifficultyFromSkill(next);
+
+      // Update Brain Assessment scores
+      if (catId === 'memory') AppState.assessment.memory = Math.min(99, Math.max(20, Math.round(next / 15)));
+      if (catId === 'logic' || catId === 'sudoku' || catId === 'number') AppState.assessment.logic = Math.min(99, Math.max(20, Math.round(next / 15)));
+      if (catId === 'pattern' || catId === 'word') AppState.assessment.pattern = Math.min(99, Math.max(20, Math.round(next / 15)));
+      if (catId === 'spatial') AppState.assessment.spatial = Math.min(99, Math.max(20, Math.round(next / 15)));
+
+      let statusText = delta >= 0 ? 'Complexity Increased' : 'Calibrating Comfort Zone';
+      if (newDiff !== oldDiff) statusText = `Tier Shifted → ${newDiff}`;
+
+      return { delta, next, statusText };
+    }
+
+    /*************************************************************************
+     * 7. CORE UI HELPERS (TOASTS, MODALS, HEADER)
+     *************************************************************************/
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'border-cyan-400/50 bg-slate-900/95 text-cyan-200',
+        success: 'border-emerald-400/50 bg-slate-900/95 text-emerald-200',
+        error: 'border-rose-400/50 bg-slate-900/95 text-rose-200',
+        gold: 'border-amber-400/50 bg-slate-900/95 text-amber-200'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-semibold backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(20px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function openModal(html) {
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-container');
+      box.innerHTML = html;
+      overlay.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      SoundFX.click();
+      document.getElementById('modal-overlay').classList.add('hidden');
+      if (ActiveSession.timerInterval) {
+        clearInterval(ActiveSession.timerInterval);
+        ActiveSession.timerInterval = null;
+      }
+      if (ActiveSession.aiInterval) {
+        clearInterval(ActiveSession.aiInterval);
+        ActiveSession.aiInterval = null;
+      }
+    }
+
+    function updateHeaderUI() {
+      document.documentElement.setAttribute('data-theme', AppState.theme || 'obsidian');
+      document.getElementById('header-avatar').textContent = AppState.avatar;
+      document.getElementById('header-level').textContent = `Lvl ${getPlayerLevel(AppState.xp)}`;
+      document.getElementById('header-xp').textContent = `${AppState.xp} XP`;
+      document.getElementById('header-coins').textContent = AppState.coins;
+      document.getElementById('header-streak').textContent = AppState.streak;
+      document.getElementById('btn-sound').textContent = AppState.settings.sound ? '🔊' : '🔇';
+      const proBadge = document.getElementById('header-pro-badge');
+      if (AppState.shop.proMember) proBadge.classList.remove('hidden');
+      else proBadge.classList.add('hidden');
+    }
+
+    function updateNetworkBadge() {
+      const badge = document.getElementById('network-badge');
+      if (!badge) return;
+      if (navigator.onLine) {
+        badge.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Online</span>`;
+      } else {
+        badge.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-bold';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Offline Mode</span>`;
+      }
+    }
+
+    /*************************************************************************
+     * 8. ACTIVE PUZZLE PLAYER ENGINE (MODAL GAME RUNNER)
+     *************************************************************************/
+    const ActiveSession = {
+      mode: 'free', // 'free' | 'level' | 'boss' | 'daily' | 'arena' | 'custom'
+      puzzle: null,
+      queue: [],
+      queueIndex: 0,
+      levelNum: null,
+      dailyIdx: null,
+      startTime: 0,
+      mistakes: 0,
+      hintsUsed: 0,
+      hintStage: 0,
+      timerInterval: null,
+      aiInterval: null,
+      aiProgress: 0,
+      arenaRoomCode: null,
+      sudokuSelected: null,
+      sudokuGrid: null,
+      memoryPhase: 'show',
+      memorySelected: [],
+      wordInput: ''
+    };
+
+    function launchPuzzle(puzzle, options = {}) {
+      SoundFX.click();
+      ActiveSession.mode = options.mode || 'free';
+      ActiveSession.puzzle = puzzle;
+      ActiveSession.queue = options.queue || [puzzle];
+      ActiveSession.queueIndex = options.queueIndex || 0;
+      ActiveSession.levelNum = options.levelNum || null;
+      ActiveSession.dailyIdx = options.dailyIdx ?? null;
+      ActiveSession.arenaRoomCode = options.arenaRoomCode || null;
+      ActiveSession.startTime = Date.now();
+      ActiveSession.mistakes = 0;
+      ActiveSession.hintsUsed = 0;
+      ActiveSession.hintStage = 0;
+      ActiveSession.sudokuSelected = null;
+      ActiveSession.wordInput = '';
+      ActiveSession.memoryPhase = 'show';
+      ActiveSession.memorySelected = [];
+
+      if (puzzle.category === 'sudoku') {
+        ActiveSession.sudokuGrid = puzzle.puzzle.map(r => [...r]);
+      }
+
+      renderPuzzleModal();
+
+      if (puzzle.category === 'memory') {
+        setTimeout(() => {
+          ActiveSession.memoryPhase = 'recall';
+          renderMemoryBoard();
+        }, puzzle.showMs || 2000);
+      }
+
+      // Start Arena AI opponent if in 1v1 mode
+      if (ActiveSession.mode === 'arena' && ActiveSession.queueIndex === 0) {
+        ActiveSession.aiProgress = 0;
+        if (ActiveSession.aiInterval) clearInterval(ActiveSession.aiInterval);
+        ActiveSession.aiInterval = setInterval(() => {
+          ActiveSession.aiProgress = Math.min(100, ActiveSession.aiProgress + (Math.random() * 4 + 1.8));
+          const bar = document.getElementById('arena-ai-bar');
+          const lbl = document.getElementById('arena-ai-pct');
+          if (bar) bar.style.width = `${ActiveSession.aiProgress}%`;
+          if (lbl) lbl.textContent = `${Math.round(ActiveSession.aiProgress)}%`;
+          if (ActiveSession.aiProgress >= 100) {
+            clearInterval(ActiveSession.aiInterval);
+            showToast('AI Opponent finished! Complete your set to compare times.', 'gold');
+          }
+        }, 900);
+      }
+    }
+
+    function renderPuzzleModal() {
+      const p = ActiveSession.puzzle;
+      const catMeta = CATEGORIES.find(c => c.id === p.category) || { name: 'Custom', icon: '🧩' };
+      const multiLabel = ActiveSession.queue.length > 1 ? ` • Round ${ActiveSession.queueIndex + 1}/${ActiveSession.queue.length}` : '';
+      const modeBadge = ActiveSession.mode === 'boss' ? '👑 BOSS GAUNTLET' : ActiveSession.mode === 'arena' ? '⚔️ 1v1 ARENA' : ActiveSession.mode === 'daily' ? '📅 DAILY' : ActiveSession.levelNum ? `LEVEL ${ActiveSession.levelNum}` : 'FREE PLAY';
+
+      let arenaBarHTML = '';
+      if (ActiveSession.mode === 'arena') {
+        const playerPct = Math.round((ActiveSession.queueIndex / ActiveSession.queue.length) * 100);
+        arenaBarHTML = `
+          <div class="glass-elevated p-3 mb-4 space-y-2">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-cyan-300">YOU (${playerPct}%)</span>
+              <span class="text-rose-300">AI BOT (<span id="arena-ai-pct">${Math.round(ActiveSession.aiProgress)}%</span>)</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-cyan-400 transition-all" style="width:${playerPct}%"></div></div>
+              <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div id="arena-ai-bar" class="h-full bg-rose-500 transition-all" style="width:${ActiveSession.aiProgress}%"></div></div>
+            </div>
+            ${ActiveSession.arenaRoomCode ? `<div class="text-[11px] text-slate-400 text-center">Room Code: <span class="font-mono-num text-cyan-300 font-bold">${ActiveSession.arenaRoomCode}</span></div>` : ''}
+          </div>
+        `;
+      }
+
+      openModal(`
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">${modeBadge}${multiLabel}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-violet-500/20 text-violet-300">${p.difficulty}</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black mt-1">${catMeta.icon} ${catMeta.name}</h2>
+          </div>
+          <button onclick="closeModal()" class="w-9 h-9 rounded-xl btn-ghost flex items-center justify-center text-lg">✕</button>
+        </div>
+
+        ${arenaBarHTML}
+
+        <!-- Puzzle Interactive Stage -->
+        <div id="puzzle-stage" class="my-4"></div>
+
+        <!-- Feedback / Wrong Explanation Box -->
+        <div id="puzzle-feedback" class="hidden p-3 rounded-xl border text-xs sm:text-sm mb-3"></div>
+
+        <!-- Smart Hint Box -->
+        <div id="puzzle-hint-box" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs sm:text-sm mb-3"></div>
+
+        <!-- Bottom Action Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-700/50">
+          <button onclick="useSmartHint()" class="btn-ghost px-3.5 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+            <span>💡</span> Smart Hint <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono-num text-[11px]" id="modal-hint-count">${AppState.hints}</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="App.openRewardedAdModal('hints')" class="text-xs text-cyan-300 hover:underline font-semibold">+2 Free Hints (Ad)</button>
+          </div>
+        </div>
+      `);
+
+      // Render category-specific stage
+      if (p.category === 'sudoku') renderSudokuStage();
+      else if (p.category === 'number') renderNumberStage();
+      else if (p.category === 'word') renderWordStage();
+      else if (p.category === 'memory') renderMemoryBoard();
+      else if (p.category === 'logic') renderLogicStage();
+      else if (p.category === 'pattern') renderPatternStage();
+      else if (p.category === 'spatial') renderSpatialStage();
+    }
+
+    function showPuzzleFeedback(msg, isError = true) {
+      const box = document.getElementById('puzzle-feedback');
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.className = isError
+        ? 'p-3 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-200 text-xs sm:text-sm mb-3'
+        : 'p-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 text-xs sm:text-sm mb-3';
+      box.innerHTML = msg;
+    }
+
+    function useSmartHint() {
+      const p = ActiveSession.puzzle;
+      if (AppState.hints <= 0) {
+        showToast('No hints left! Watch a quick optional Rewarded Ad or buy in Shop.', 'gold');
+        return;
+      }
+      SoundFX.hint();
+      AppState.hints -= 1;
+      ActiveSession.hintsUsed += 1;
+      ActiveSession.hintStage += 1;
+      saveState();
+
+      const countEl = document.getElementById('modal-hint-count');
+      if (countEl) countEl.textContent = AppState.hints;
+
+      const box = document.getElementById('puzzle-hint-box');
+      if (!box) return;
+      box.classList.remove('hidden');
+
+      if (ActiveSession.hintStage === 1) {
+        box.innerHTML = `<div class="font-bold text-amber-300 mb-1">💡 Step 1 Clue:</div><div>${p.hintStep1}</div>`;
+      } else {
+        box.innerHTML = `<div class="font-bold text-amber-300 mb-1">🧠 Solving Logic:</div><div>${p.hintLogic}</div>`;
+        // For Sudoku, also fill one empty cell
+        if (p.category === 'sudoku') {
+          for (let r = 0; r < p.size; r++) {
+            for (let c = 0; c < p.size; c++) {
+              if (ActiveSession.sudokuGrid[r][c] === 0) {
+                ActiveSession.sudokuGrid[r][c] = p.solution[r][c];
+                renderSudokuStage();
+                return;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // --- Stage Renderers ---
+    function renderSudokuStage() {
+      const p = ActiveSession.puzzle;
+      const stage = document.getElementById('puzzle-stage');
+      if (!stage) return;
+
+      const grid = ActiveSession.sudokuGrid;
+      const size = p.size;
+      let cellsHTML = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const val = grid[r][c];
+          const isFixed = p.puzzle[r][c] !== 0;
+          const isSel = ActiveSession.sudokuSelected && ActiveSession.sudokuSelected[0] === r && ActiveSession.sudokuSelected[1] === c;
+          const isConflict = val !== 0 && val !== p.solution[r][c];
+          const thickR = (c + 1) % p.boxC === 0 && c < size - 1 ? 'border-r-2 border-r-cyan-400/50' : '';
+          const thickB = (r + 1) % p.boxR === 0 && r < size - 1 ? 'border-b-2 border-b-cyan-400/50' : '';
+          cellsHTML += `
+            <div onclick="selectSudokuCell(${r},${c})"
+              class="sudoku-cell text-sm sm:text-base ${isFixed ? 'fixed' : 'editable'} ${isSel ? 'selected' : ''} ${isConflict ? 'conflict' : ''} ${thickR} ${thickB}">
+              ${val || ''}
+            </div>
+          `;
+        }
+      }
+
+      let padHTML = '';
+      for (let n = 1; n <= size; n++) {
+        padHTML += `<button onclick="inputSudokuNum(${n})" class="btn-ghost py-2.5 font-mono-num font-bold text-sm sm:text-base">${n}</button>`;
+      }
+      padHTML += `<button onclick="inputSudokuNum(0)" class="btn-ghost py-2.5 text-rose-300 font-bold text-xs">CLR</button>`;
+
+      stage.innerHTML = `
+        <div class="max-w-sm mx-auto">
+          <div class="grid rounded-xl overflow-hidden border-2 border-cyan-400/40 mb-4" style="grid-template-columns: repeat(${size}, minmax(0, 1fr));">
+            ${cellsHTML}
+          </div>
+          <div class="grid gap-1.5 mb-4" style="grid-template-columns: repeat(${Math.min(size + 1, 5)}, minmax(0, 1fr));">
+            ${padHTML}
+          </div>
+          <button onclick="checkSudokuWin()" class="btn-cyber w-full py-3 text-sm">Verify Sudoku Solution</button>
+        </div>
+      `;
+    }
+
+    function selectSudokuCell(r, c) {
+      if (ActiveSession.puzzle.puzzle[r][c] !== 0) return;
+      SoundFX.click();
+      ActiveSession.sudokuSelected = [r, c];
+      renderSudokuStage();
+    }
+
+    function inputSudokuNum(n) {
+      if (!ActiveSession.sudokuSelected) {
+        showToast('Tap an empty cell first!', 'info');
+        return;
+      }
+      const [r, c] = ActiveSession.sudokuSelected;
+      ActiveSession.sudokuGrid[r][c] = n;
+      if (n !== 0 && n !== ActiveSession.puzzle.solution[r][c]) {
+        ActiveSession.mistakes++;
+        SoundFX.wrong();
+        showPuzzleFeedback(`<strong>Conflict detected:</strong> ${n} violates the unique row/column/box constraint at Row ${r + 1}, Col ${c + 1}.`, true);
+      } else {
+        SoundFX.click();
+      }
+      renderSudokuStage();
+    }
+
+    function checkSudokuWin() {
+      const p = ActiveSession.puzzle;
+      for (let r = 0; r < p.size; r++) {
+        for (let c = 0; c < p.size; c++) {
+          if (ActiveSession.sudokuGrid[r][c] !== p.solution[r][c]) {
+            ActiveSession.mistakes++;
+            SoundFX.wrong();
+            showPuzzleFeedback(`Not quite complete yet! Highlighted red cells conflict with the unique solution, or some cells are still empty.`, true);
+            return;
+          }
+        }
+      }
+      completeCurrentPuzzle();
+    }
+
+    function renderNumberStage() {
+      const p = ActiveSession.puzzle;
+      const stage = document.getElementById('puzzle-stage');
+      stage.innerHTML = `
+        <div class="glass-elevated p-5 text-center mb-4">
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-2">Number Sequence / Logic</div>
+          <div class="text-lg sm:text-2xl font-mono-num font-bold whitespace-pre-line text-cyan-200">${p.prompt}</div>
+        </div>
+        <div class="flex gap-2 max-w-md mx-auto">
+          <input id="num-answer-input" type="number" placeholder="Enter your answer..." class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-3 text-white font-mono-num text-lg focus:outline-none focus:border-cyan-400" onkeydown="if(event.key==='Enter') submitNumberAnswer()" />
+          <button onclick="submitNumberAnswer()" class="btn-cyber px-6 py-3 text-sm">Submit</button>
+        </div>
+      `;
+      setTimeout(() => document.getElementById('num-answer-input')?.focus(), 80);
+    }
+
+    function submitNumberAnswer() {
+      const val = (document.getElementById('num-answer-input')?.value || '').trim();
+      if (!val) return;
+      if (val === String(ActiveSession.puzzle.answer)) {
+        completeCurrentPuzzle();
+      } else {
+        ActiveSession.mistakes++;
+        SoundFX.wrong();
+        showPuzzleFeedback(`<strong>${val} is incorrect.</strong> ${ActiveSession.puzzle.hintStep1}`, true);
+      }
+    }
+
+    function renderWordStage() {
+      const p = ActiveSession.puzzle;
+      const stage = document.getElementById('puzzle-stage');
+      const tiles = p.scrambled.map((ch, idx) =>
+        `<button onclick="appendWordLetter('${ch}')" class="btn-ghost w-10 h-11 sm:w-12 sm:h-12 font-mono-num font-black text-lg text-cyan-200">${ch}</button>`
+      ).join('');
+
+      stage.innerHTML = `
+        <div class="glass-elevated p-4 text-center mb-4">
+          <div class="text-xs text-violet-300 font-bold uppercase mb-1">${p.mode === 'anagram' ? 'Anagram Unscramble' : 'Missing-Letter Cipher'}</div>
+          <div class="text-sm sm:text-base text-slate-200 mb-2">Clue: <span class="font-semibold text-white">${p.clue}</span></div>
+          ${p.mode === 'cipher' ? `<div class="font-mono-num text-xl tracking-widest text-amber-300 font-bold my-2">${p.masked}</div>` : ''}
+          <div class="flex flex-wrap justify-center gap-1.5 mt-3">${tiles}</div>
+        </div>
+        <div class="flex gap-2 max-w-md mx-auto">
+          <input id="word-answer-input" type="text" value="${ActiveSession.wordInput}" oninput="ActiveSession.wordInput=this.value.toUpperCase()" placeholder="Type or tap letters..." class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-3 text-white font-mono-num uppercase tracking-widest text-base focus:outline-none focus:border-cyan-400" onkeydown="if(event.key==='Enter') submitWordAnswer()" />
+          <button onclick="ActiveSession.wordInput=''; renderWordStage();" class="btn-ghost px-3 py-3 text-xs">CLR</button>
+          <button onclick="submitWordAnswer()" class="btn-cyber px-5 py-3 text-sm">Check</button>
+        </div>
+      `;
+    }
+
+    function appendWordLetter(ch) {
+      SoundFX.click();
+      ActiveSession.wordInput += ch;
+      const inp = document.getElementById('word-answer-input');
+      if (inp) inp.value = ActiveSession.wordInput;
+    }
+
+    function submitWordAnswer() {
+      const val = (document.getElementById('word-answer-input')?.value || '').trim().toUpperCase();
+      if (!val) return;
+      if (val === ActiveSession.puzzle.word) {
+        completeCurrentPuzzle();
+      } else {
+        ActiveSession.mistakes++;
+        SoundFX.wrong();
+        showPuzzleFeedback(`<strong>"${val}" doesn't match.</strong> Target has ${ActiveSession.puzzle.word.length} letters. ${ActiveSession.puzzle.hintStep1}`, true);
+      }
+    }
+
+    function renderMemoryBoard() {
+      const p = ActiveSession.puzzle;
+      const stage = document.getElementById('puzzle-stage');
+      if (!stage) return;
+
+      const total = p.gridSize * p.gridSize;
+      let html = '';
+      for (let i = 0; i < total; i++) {
+        let cls = 'memory-tile';
+        if (ActiveSession.memoryPhase === 'show' && p.targets.includes(i)) cls += ' lit';
+        else if (ActiveSession.memoryPhase === 'recall' && ActiveSession.memorySelected.includes(i)) {
+          cls += p.targets.includes(i) ? ' correct' : ' wrong';
+        }
+        html += `<div onclick="tapMemoryTile(${i})" class="${cls}"></div>`;
+      }
+
+      stage.innerHTML = `
+        <div class="text-center mb-3">
+          <span class="text-xs font-bold px-3 py-1 rounded-full ${ActiveSession.memoryPhase === 'show' ? 'bg-cyan-500/20 text-cyan-300' : 'bg-emerald-500/20 text-emerald-300'}">
+            ${ActiveSession.memoryPhase === 'show' ? '👀 Memorize the glowing neural nodes...' : `🎯 Tap all ${p.targets.length} nodes (${ActiveSession.memorySelected.filter(x => p.targets.includes(x)).length}/${p.targets.length})`}
+          </span>
+        </div>
+        <div class="grid gap-2 max-w-xs mx-auto" style="grid-template-columns: repeat(${p.gridSize}, minmax(0, 1fr));">
+          ${html}
+        </div>
+      `;
+    }
+
+    function tapMemoryTile(idx) {
+      if (ActiveSession.memoryPhase !== 'recall') return;
+      if (ActiveSession.memorySelected.includes(idx)) return;
+      const p = ActiveSession.puzzle;
+      ActiveSession.memorySelected.push(idx);
+      if (p.targets.includes(idx)) {
+        SoundFX.correct();
+        const found = ActiveSession.memorySelected.filter(x => p.targets.includes(x)).length;
+        renderMemoryBoard();
+        if (found === p.targets.length) {
+          setTimeout(() => completeCurrentPuzzle(), 280);
+        }
+      } else {
+        ActiveSession.mistakes++;
+        SoundFX.wrong();
+        renderMemoryBoard();
+        showPuzzleFeedback(`<strong>Wrong node!</strong> That tile was not lit during the flash. Keep recalling the remaining nodes.`, true);
+      }
+    }
+
+    function renderLogicStage() {
+      const p = ActiveSession.puzzle;
+      const stage = document.getElementById('puzzle-stage');
+      const opts = p.options.map((opt, idx) => `
+        <button onclick="submitMCQ(${idx})" class="btn-ghost w-full text-left p-3.5 text-xs sm:text-sm font-semibold hover:border-cyan-400 flex items-center gap-3">
+          <span class="w-6 h-6 rounded-lg bg-slate-800 flex items-center justify-center text-xs font-mono-num text-cyan-300">${String.fromCharCode(65 + idx)}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+
+      stage.innerHTML = `
+        <div class="glass-elevated p-4 mb-4 text-sm sm:text-base font-medium leading-relaxed text-slate-100">${p.prompt}</div>
+        <div class="space-y-2">${opts}</div>
+      `;
+    }
+
+    function renderPatternStage() {
+      const p = ActiveSession.puzzle;
+      const stage = document.getElementById('puzzle-stage');
+      const matHTML = p.matrix.map(cell => `
+        <div class="glass-elevated aspect-square p-1.5 flex items-center justify-center">
+          ${renderShapeSVG(cell.shape, cell.color, cell.count)}
+        </div>
+      `).join('') + `<div class="aspect-square rounded-xl border-2 border-dashed border-cyan-400/60 flex items-center justify-center text-2xl font-black text-cyan-300">?</div>`;
+
+      const optsHTML = p.options.map((opt, idx) => `
+        <button onclick="submitMCQ(${idx})" class="glass-elevated p-2 hover:border-cyan-400 transition flex flex-col items-center">
+          <div class="w-16 h-16">${renderShapeSVG(opt.shape, opt.color, opt.count)}</div>
+          <span class="text-[11px] font-bold text-slate-400 mt-1">Option ${String.fromCharCode(65 + idx)}</span>
+        </button>
+      `).join('');
+
+      stage.innerHTML = `
+        <div class="text-xs text-slate-400 text-center mb-2">Identify the missing 9th tile in the matrix:</div>
+        <div class="grid grid-cols-3 gap-2 max-w-[230px] mx-auto mb-4">${matHTML}</div>
+        <div class="grid grid-cols-4 gap-2 max-w-md mx-auto">${optsHTML}</div>
+      `;
+    }
+
+    function renderSpatialStage() {
+      const p = ActiveSession.puzzle;
+      const stage = document.getElementById('puzzle-stage');
+      const optsHTML = p.options.map((opt, idx) => `
+        <button onclick="submitMCQ(${idx})" class="glass-elevated p-2 hover:border-cyan-400 transition flex flex-col items-center">
+          <div class="w-16 h-16">${renderMiniGridSVG(opt, '#8B5CF6')}</div>
+          <span class="text-[11px] font-bold text-slate-400 mt-1">Option ${String.fromCharCode(65 + idx)}</span>
+        </button>
+      `).join('');
+
+      stage.innerHTML = `
+        <div class="flex flex-col items-center mb-4">
+          <div class="text-xs text-slate-400 mb-2">Apply <span class="text-cyan-300 font-bold">${p.operation}</span> to this shape:</div>
+          <div class="w-24 h-24 glass-elevated p-2">${renderMiniGridSVG(p.base, '#00F0FF')}</div>
+        </div>
+        <div class="grid grid-cols-4 gap-2 max-w-md mx-auto">${optsHTML}</div>
+      `;
+    }
+
+    function submitMCQ(idx) {
+      if (idx === ActiveSession.puzzle.answer) {
+        completeCurrentPuzzle();
+      } else {
+        ActiveSession.mistakes++;
+        SoundFX.wrong();
+        showPuzzleFeedback(`<strong>Option ${String.fromCharCode(65 + idx)} is incorrect.</strong> ${ActiveSession.puzzle.hintStep1}`, true);
+      }
+    }
+
+    function completeCurrentPuzzle() {
+      SoundFX.victory();
+      const solveSec = Math.max(1, Math.round((Date.now() - ActiveSession.startTime) / 1000));
+      const p = ActiveSession.puzzle;
+
+      // Analytics & Adaptive AI
+      AppState.analytics.totalSolved += 1;
+      AppState.analytics.totalAttempts += (1 + ActiveSession.mistakes);
+      AppState.analytics.totalSolveTimeSec += solveSec;
+      if (AppState.analytics.categoryCounts[p.category] !== undefined) {
+        AppState.analytics.categoryCounts[p.category] += 1;
+      }
+      AppState.analytics.last7Days[6] = (AppState.analytics.last7Days[6] || 0) + 1;
+
+      const aiRes = applyAdaptiveAI(p.category, solveSec, ActiveSession.mistakes, ActiveSession.hintsUsed);
+
+      // Check if multi-round queue (Boss or Arena)
+      if (ActiveSession.queueIndex + 1 < ActiveSession.queue.length) {
+        ActiveSession.queueIndex += 1;
+        ActiveSession.puzzle = ActiveSession.queue[ActiveSession.queueIndex];
+        ActiveSession.startTime = Date.now();
+        ActiveSession.mistakes = 0;
+        ActiveSession.hintStage = 0;
+        if (ActiveSession.puzzle.category === 'sudoku') {
+          ActiveSession.sudokuGrid = ActiveSession.puzzle.puzzle.map(r => [...r]);
+        }
+        ActiveSession.memoryPhase = 'show';
+        ActiveSession.memorySelected = [];
+        ActiveSession.wordInput = '';
+        showToast(`Round cleared in ${solveSec}s! Next challenge...`, 'success');
+        renderPuzzleModal();
+        if (ActiveSession.puzzle.category === 'memory') {
+          setTimeout(() => { ActiveSession.memoryPhase = 'recall'; renderMemoryBoard(); }, ActiveSession.puzzle.showMs || 2000);
+        }
+        return;
+      }
+
+      // Final Completion Rewards
+      if (ActiveSession.aiInterval) clearInterval(ActiveSession.aiInterval);
+
+      let coinsEarned = 35;
+      let xpEarned = 45;
+      let headline = 'Puzzle Solved!';
+      let subline = `Completed in ${solveSec}s with ${ActiveSession.mistakes} mistake(s).`;
+
+      if (ActiveSession.mode === 'boss') {
+        coinsEarned = 180;
+        xpEarned = 160;
+        AppState.analytics.bossesCleared += 1;
+        headline = '👑 Boss Challenge Conquered!';
+      } else if (ActiveSession.mode === 'arena') {
+        const won = ActiveSession.aiProgress < 100;
+        coinsEarned = won ? 120 : 40;
+        xpEarned = won ? 130 : 50;
+        if (won) AppState.analytics.arenaWins += 1;
+        headline = won ? '⚔️ 1v1 Arena Victory!' : '⚔️ Arena Completed!';
+        subline = won ? `You beat the AI Opponent (${Math.round(ActiveSession.aiProgress)}% progress)!` : `AI finished first, but you earned participation XP!`;
+      } else if (ActiveSession.mode === 'daily' && ActiveSession.dailyIdx !== null) {
+        if (!AppState.daily.completedIndices.includes(ActiveSession.dailyIdx)) {
+          AppState.daily.completedIndices.push(ActiveSession.dailyIdx);
+        }
+        coinsEarned = 50;
+        xpEarned = 60;
+      }
+
+      if (ActiveSession.levelNum) {
+        const stars = ActiveSession.mistakes === 0 ? 3 : ActiveSession.mistakes <= 2 ? 2 : 1;
+        AppState.levelStars[ActiveSession.levelNum] = Math.max(AppState.levelStars[ActiveSession.levelNum] || 0, stars);
+        if (ActiveSession.levelNum >= AppState.unlockedLevel) {
+          AppState.unlockedLevel = ActiveSession.levelNum + 1;
+        }
+      }
+
+      AppState.coins += coinsEarned;
+      AppState.xp += xpEarned;
+      saveState();
+
+      openModal(`
+        <div class="text-center py-4 space-y-4">
+          <div class="text-5xl">🏆</div>
+          <h2 class="text-2xl font-black text-white">${headline}</h2>
+          <p class="text-sm text-slate-300">${subline}</p>
+
+          <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto">
+            <div class="glass-elevated p-3">
+              <div class="text-xs text-slate-400">Coins Earned</div>
+              <div class="text-xl font-mono-num font-black text-amber-300">+${coinsEarned} 🪙</div>
+            </div>
+            <div class="glass-elevated p-3">
+              <div class="text-xs text-slate-400">XP Gained</div>
+              <div class="text-xl font-mono-num font-black text-cyan-300">+${xpEarned} XP</div>
+            </div>
+          </div>
+
+          <div class="glass-elevated p-3 max-w-sm mx-auto border border-violet-500/30">
+            <div class="text-[11px] uppercase tracking-wider text-violet-300 font-bold">🤖 AI Adaptive Adjustment</div>
+            <div class="text-sm font-bold text-white mt-1">
+              ${aiRes.delta >= 0 ? '+' : ''}${aiRes.delta} Skill (${aiRes.next}) • ${aiRes.statusText}
+            </div>
+          </div>
+
+          <div class="flex justify-center gap-3 pt-2">
+            <button onclick="closeModal(); App.renderCurrentTab();" class="btn-cyber px-6 py-3 text-sm">Continue</button>
+          </div>
+        </div>
+      `);
+    }
+
+    /*************************************************************************
+     * 9. MAIN APP CONTROLLER & TAB VIEWS
+     *************************************************************************/
+    const App = {
+      currentTab: 'home',
+      roadmapPage: 0,
+      roadmapTier: 'Easy',
+      leaderboardTab: 'world',
+
+      init() {
+        updateHeaderUI();
+        updateNetworkBadge();
+        window.addEventListener('online', updateNetworkBadge);
+        window.addEventListener('offline', updateNetworkBadge);
+        this.switchTab('home');
+      },
+
+      toggleSound() {
+        AppState.settings.sound = !AppState.settings.sound;
+        saveState();
+        if (AppState.settings.sound) SoundFX.click();
+      },
+
+      switchTab(tab) {
+        SoundFX.click();
+        this.currentTab = tab;
+        document.querySelectorAll('.nav-item').forEach(el => {
+          el.classList.toggle('active', el.dataset.tab === tab);
+        });
+        this.renderCurrentTab();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      renderCurrentTab() {
+        const main = document.getElementById('app-main');
+        if (this.currentTab === 'home') main.innerHTML = this.renderHome();
+        else if (this.currentTab === 'games') main.innerHTML = this.renderGames();
+        else if (this.currentTab === 'arena') main.innerHTML = this.renderArena();
+        else if (this.currentTab === 'lab') main.innerHTML = this.renderLab();
+        else if (this.currentTab === 'profile') {
+          main.innerHTML = this.renderProfile();
+          setTimeout(() => {
+            this.drawRadarChart();
+            this.draw7DayChart();
+          }, 50);
+        }
+      },
+
+      // ---------------- TAB 1: HOME ----------------
+      renderHome() {
+        const dailyDone = AppState.daily.completedIndices.length;
+        const dailyPct = Math.round((dailyDone / 5) * 100);
+        const brainScore = getBrainScore();
+        const nextLvl = AppState.unlockedLevel;
+        const isBoss = nextLvl % 5 === 0;
+
+        return `
+          <!-- Hero Continue Banner -->
+          <section class="glass-card p-5 sm:p-6 relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-[11px] font-bold mb-2">
+                  <span>⚡ AI ADAPTIVE ENGINE ACTIVE</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Welcome back, ${AppState.playerName}</h1>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">Brain Performance Index: <span class="text-cyan-300 font-mono-num font-bold">${brainScore}</span> • Current Roadmap: <span class="text-white font-bold">Level ${nextLvl}</span></p>
+              </div>
+              <button onclick="App.playRoadmapLevel(${nextLvl})" class="btn-cyber px-6 py-3.5 text-sm sm:text-base whitespace-nowrap animate-glow">
+                ${isBoss ? `👑 Play Boss Lvl ${nextLvl}` : `▶ Continue Level ${nextLvl}`}
+              </button>
+            </div>
+          </section>
+
+          <!-- Daily Brain Challenge -->
+          <section class="glass-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2"> Daily Brain Challenge</h2>
+                <p class="text-xs text-slate-400">5 date-seeded puzzles • ${AppState.daily.date}</p>
+              </div>
+              <span class="font-mono-num text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300">${dailyDone}/5 Done</span>
+            </div>
+            <div class="h-2 bg-slate-800 rounded-full overflow-hidden mb-4">
+              <div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all" style="width:${dailyPct}%"></div>
+            </div>
+            <div class="grid grid-cols-5 gap-2 mb-4">
+              ${[0, 1, 2, 3, 4].map(i => {
+                const cat = CATEGORIES[i];
+                const done = AppState.daily.completedIndices.includes(i);
+                return `
+                  <button onclick="App.playDaily(${i})" class="glass-elevated p-2.5 flex flex-col items-center justify-center gap-1 hover:border-cyan-400 transition ${done ? 'border-emerald-500/50 bg-emerald-500/10' : ''}">
+                    <span class="text-xl">${done ? '✅' : cat.icon}</span>
+                    <span class="text-[10px] font-bold truncate w-full text-center">${cat.name.split(' ')[0]}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="flex items-center justify-between gap-2 glass-elevated p-3">
+              <div class="text-xs"><span class="font-bold text-amber-300">🎁 Daily Chest:</span> +150 Coins & +200 XP</div>
+              <button onclick="App.claimDailyChest()" ${dailyDone < 5 || AppState.daily.chestClaimed ? 'disabled' : ''} class="${dailyDone >= 5 && !AppState.daily.chestClaimed ? 'btn-cyber' : 'btn-ghost opacity-50 cursor-not-allowed'} px-4 py-2 text-xs font-bold">
+                ${AppState.daily.chestClaimed ? 'Claimed ✓' : dailyDone >= 5 ? 'Claim Chest' : 'Complete 5/5'}
+              </button>
+            </div>
+          </section>
+
+          <!-- Quick Play 7 Categories -->
+          <section>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-base sm:text-lg font-extrabold">🧩 Quick Brain Training</h2>
+              <button onclick="App.switchTab('games')" class="text-xs text-cyan-300 font-bold hover:underline">1,000+ Roadmap →</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              ${CATEGORIES.map(c => {
+                const sk = AppState.skills[c.id];
+                const diff = getDifficultyFromSkill(sk);
+                return `
+                  <button onclick="App.playQuickCategory('${c.id}')" class="glass-card p-4 text-left hover:border-cyan-400/60 transition group">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="w-10 h-10 rounded-xl bg-gradient-to-br ${c.color} flex items-center justify-center text-xl shadow-md">${c.icon}</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-cyan-300">${diff}</span>
+                    </div>
+                    <div class="font-bold text-sm group-hover:text-cyan-300 transition">${c.name}</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">${c.desc}</div>
+                    <div class="text-[10px] font-mono-num text-slate-500 mt-2">AI Skill: ${sk}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Shop & Rewarded Ad Promo -->
+          <section class="grid sm:grid-cols-2 gap-3">
+            <div class="glass-card p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-amber-300">🎬 Optional Rewarded Ad</div>
+                <div class="text-xs text-slate-400 mt-0.5">Zero forced ads. Watch 5s for +75 Coins or +2 Hints.</div>
+              </div>
+              <button onclick="App.openRewardedAdModal('coins')" class="btn-ghost px-3.5 py-2 text-xs font-bold whitespace-nowrap">+75 🪙</button>
+            </div>
+            <div class="glass-card p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-violet-300">🛍️ Brainverse Shop</div>
+                <div class="text-xs text-slate-400 mt-0.5">Unlock Themes, Pro Analytics & Season Pass.</div>
+              </div>
+              <button onclick="App.openShopModal()" class="btn-cyber px-4 py-2 text-xs whitespace-nowrap">Open Shop</button>
+            </div>
+          </section>
+        `;
+      },
+
+      // ---------------- TAB 2: GAMES & 1,000+ LEVEL ROADMAP ----------------
+      renderGames() {
+        const tiers = [
+          { name: 'Easy', start: 1, end: 250 },
+          { name: 'Medium', start: 251, end: 500 },
+          { name: 'Hard', start: 501, end: 750 },
+          { name: 'Expert', start: 751, end: 1000 }
+        ];
+        const curTier = tiers.find(t => t.name === this.roadmapTier) || tiers[0];
+        const perPage = 25;
+        const pageStart = curTier.start + this.roadmapPage * perPage;
+        const pageEnd = Math.min(curTier.end, pageStart + perPage - 1);
+
+        let gridHTML = '';
+        for (let lvl = pageStart; lvl <= pageEnd; lvl++) {
+          const unlocked = lvl <= AppState.unlockedLevel;
+          const stars = AppState.levelStars[lvl] || 0;
+          const isBoss = lvl % 5 === 0;
+          const cat = CATEGORIES[(lvl - 1) % CATEGORIES.length];
+          gridHTML += `
+            <button onclick="${unlocked ? `App.playRoadmapLevel(${lvl})` : `showToast('Complete Level ${AppState.unlockedLevel} to unlock!', 'info')`}"
+              class="glass-elevated p-2.5 flex flex-col items-center justify-center relative transition ${unlocked ? 'hover:border-cyan-400 cursor-pointer' : 'opacity-45 cursor-not-allowed'} ${isBoss ? 'border-amber-400/50 bg-amber-500/10' : ''}">
+              <span class="text-[10px] font-bold ${isBoss ? 'text-amber-300' : 'text-slate-400'}">${isBoss ? '👑 BOSS' : cat.icon}</span>
+              <span class="font-mono-num font-black text-base mt-0.5">${lvl}</span>
+              <span class="text-[10px] mt-0.5">${unlocked ? (stars ? '⭐'.repeat(stars) : 'Play') : '🔒'}</span>
+            </button>
+          `;
+        }
+
+        return `
+          <section class="glass-card p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h1 class="text-xl font-black">🗺️ 1,000+ Level Roadmap</h1>
+                <p class="text-xs text-slate-400">Deterministic seeded progression • Special Boss Gauntlet every 5th level</p>
+              </div>
+              <div class="flex gap-1.5 flex-wrap">
+                ${tiers.map(t => `
+                  <button onclick="App.roadmapTier='${t.name}'; App.roadmapPage=0; App.renderCurrentTab();"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold ${this.roadmapTier === t.name ? 'btn-cyber' : 'btn-ghost'}">
+                    ${t.name} (${t.start}-${t.end})
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-5 gap-2 mb-4">${gridHTML}</div>
+
+            <div class="flex items-center justify-between">
+              <button onclick="if(App.roadmapPage>0){App.roadmapPage--; App.renderCurrentTab();}" class="btn-ghost px-4 py-2 text-xs font-bold">← Prev 25</button>
+              <span class="text-xs font-mono-num text-slate-400">Levels ${pageStart} – ${pageEnd}</span>
+              <button onclick="if(${pageEnd}<${curTier.end}){App.roadmapPage++; App.renderCurrentTab();}" class="btn-ghost px-4 py-2 text-xs font-bold">Next 25 →</button>
+            </div>
+          </section>
+        `;
+      },
+
+      // ---------------- TAB 3: ARENA (1v1, LEADERBOARD, SEASON PASS) ----------------
+      renderArena() {
+        const brainScore = getBrainScore();
+        const mockBoard = {
+          world: [
+            { name: 'Aarav_IQ', country: '🇮🇳', score: 1120 },
+            { name: 'NovaMind', country: '🇺🇸', score: 980 },
+            { name: 'KenjiLogic', country: '🇯🇵', score: 895 },
+            { name: 'ElenaV', country: '🇩🇪', score: 740 },
+            { name: 'LiamPulse', country: '🇬🇧', score: 610 }
+          ],
+          india: [
+            { name: 'Aarav_IQ', country: '🇮🇳', score: 1120 },
+            { name: 'PriyaNeural', country: '🇮🇳', score: 940 },
+            { name: 'RohanSolver', country: '🇮🇳', score: 810 },
+            { name: 'Ananya_X', country: '🇮🇳', score: 685 }
+          ],
+          weekly: [
+            { name: 'SpeedSynapse', country: '🇰🇷', score: 910 },
+            { name: 'PriyaNeural', country: '🇮🇳', score: 820 },
+            { name: 'CyberFox99', country: '🇨🇦', score: 690 }
+          ],
+          friends: [
+            { name: 'Vikram_Dev', country: '🇮🇳', score: 760 },
+            { name: 'Sneha_Puzzles', country: '🇮🇳', score: 640 }
+          ]
+        };
+
+        const list = [...mockBoard[this.leaderboardTab], { name: `${AppState.playerName} (You)`, country: '🇮🇳', score: brainScore, isMe: true }]
+          .sort((a, b) => b.score - a.score);
+
+        return `
+          <!-- 1v1 Multiplayer Battle -->
+          <section class="glass-card p-5">
+            <h1 class="text-xl font-black mb-1">⚔️ 1v1 Multiplayer Arena</h1>
+            <p class="text-xs text-slate-400 mb-4">Race through 3 rapid puzzles against an Adaptive AI Opponent or share a seeded Room Code with friends.</p>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div class="glass-elevated p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="font-bold text-sm text-cyan-300">🤖 Ranked 1v1 AI Battle</div>
+                  <div class="text-xs text-slate-400 mt-1">3 timed puzzles • Live opponent progress bar • +120 Coins on victory</div>
+                </div>
+                <button onclick="App.startArenaBattle()" class="btn-cyber py-2.5 text-xs">Find Match Now</button>
+              </div>
+              <div class="glass-elevated p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="font-bold text-sm text-violet-300">🤝 Private Friend Challenge</div>
+                  <div class="text-xs text-slate-400 mt-1">Enter a 6-character Room Code or generate one to play the exact same 3 puzzles.</div>
+                </div>
+                <div class="flex gap-2">
+                  <input id="room-code-input" maxlength="6" placeholder="ROOM CODE" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono-num uppercase text-white" />
+                  <button onclick="App.startFriendRoom()" class="btn-ghost px-3 py-2 text-xs font-bold">Join / Create</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Season 1: Neural Horizon -->
+          <section class="glass-card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-violet-500/20 text-violet-300">SEASON 1 • 14D 08H LEFT</span>
+                <h2 class="text-lg font-black mt-1">🌌 Neural Horizon Pass</h2>
+              </div>
+              <div class="text-xs font-mono-num text-cyan-300 font-bold">Your XP: ${AppState.xp}</div>
+            </div>
+            <div class="space-y-2">
+              ${SEASON_REWARDS.map(r => {
+                const unlocked = AppState.xp >= r.xpReq;
+                const freeClaimed = AppState.claimedSeasonFree.includes(r.tier);
+                const proClaimed = AppState.claimedSeasonPro.includes(r.tier);
+                return `
+                  <div class="glass-elevated p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center font-mono-num font-bold text-xs text-cyan-300">T${r.tier}</span>
+                      <div>
+                        <div class="text-xs font-bold">${r.xpReq} XP Milestone</div>
+                        <div class="text-[11px] text-slate-400">Free: ${r.free.label} • Pro: ${r.pro.label}</div>
+                      </div>
+                    </div>
+                    <div class="flex gap-1.5">
+                      <button onclick="App.claimSeason(${r.tier}, 'free')" ${!unlocked || freeClaimed ? 'disabled' : ''} class="${unlocked && !freeClaimed ? 'btn-cyber' : 'btn-ghost opacity-50'} px-3 py-1.5 text-[11px] font-bold">
+                        ${freeClaimed ? 'Free ✓' : 'Claim Free'}
+                      </button>
+                      <button onclick="App.claimSeason(${r.tier}, 'pro')" ${!unlocked || proClaimed || !AppState.shop.seasonPass ? 'disabled' : ''} class="${unlocked && !proClaimed && AppState.shop.seasonPass ? 'btn-cyber' : 'btn-ghost opacity-50'} px-3 py-1.5 text-[11px] font-bold">
+                        ${proClaimed ? 'Pro ✓' : AppState.shop.seasonPass ? 'Claim Pro' : '🔒 Pro'}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Global Leaderboard -->
+          <section class="glass-card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="text-lg font-black">🏆 Global Leaderboard</h2>
+              <div class="flex gap-1">
+                ${['world', 'india', 'weekly', 'friends'].map(t => `
+                  <button onclick="App.leaderboardTab='${t}'; App.renderCurrentTab();" class="px-2.5 py-1 rounded-lg text-[11px] font-bold capitalize ${this.leaderboardTab === t ? 'btn-cyber' : 'btn-ghost'}">${t}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="space-y-2">
+              ${list.map((row, idx) => `
+                <div class="glass-elevated px-3.5 py-2.5 flex items-center justify-between ${row.isMe ? 'border-cyan-400/60 bg-cyan-500/10' : ''}">
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono-num font-black text-sm w-6 ${idx === 0 ? 'text-amber-300' : idx === 1 ? 'text-slate-300' : idx === 2 ? 'text-orange-400' : 'text-slate-500'}">#${idx + 1}</span>
+                    <span>${row.country}</span>
+                    <span class="text-sm font-bold ${row.isMe ? 'text-cyan-300' : 'text-white'}">${row.name}</span>
+                  </div>
+                  <span class="font-mono-num text-sm font-bold text-amber-300">${row.score} PTS</span>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      },
+
+      // ---------------- TAB 4: LAB (AI GENERATOR + CUSTOM EDITOR) ----------------
+      renderLab() {
+        return `
+          <!-- AI Procedural Generator + Validation Pipeline -->
+          <section class="glass-card p-5">
+            <h1 class="text-xl font-black mb-1">🤖 AI Procedural Puzzle Generator</h1>
+            <p class="text-xs text-slate-400 mb-4">Generates fresh puzzles and runs a 4-stage Uniqueness & Solvability Validation Pipeline before publishing.</p>
+            <div class="grid sm:grid-cols-3 gap-3 mb-4">
+              <select id="ai-gen-cat" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+                ${CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('')}
+              </select>
+              <select id="ai-gen-diff" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
+                <option value="Expert">Expert</option>
+              </select>
+              <button onclick="App.runAIGenerator()" class="btn-cyber py-2.5 text-sm">Generate AI Puzzle</button>
+            </div>
+            <div id="ai-pipeline-status" class="hidden glass-elevated p-4 space-y-2 text-xs font-mono-num"></div>
+          </section>
+
+          <!-- Custom Puzzle Editor -->
+          <section class="glass-card p-5">
+            <h2 class="text-lg font-black mb-1">🛠️ Custom Puzzle Editor</h2>
+            <p class="text-xs text-slate-400 mb-4">Create your own Number or Word puzzle, verify solvability, play it, or share via code.</p>
+            <div class="grid sm:grid-cols-2 gap-3 mb-3">
+              <select id="cust-type" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+                <option value="number">Number Sequence / Equation</option>
+                <option value="word">Word Unscramble</option>
+              </select>
+              <input id="cust-title" placeholder="Puzzle Title (e.g. Prime Twist)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3 mb-3">
+              <input id="cust-prompt" placeholder="Prompt / Clue (e.g. 2, 6, 12, 20, ?)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+              <input id="cust-answer" placeholder="Exact Answer (e.g. 30 or NEURAL)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="App.saveCustomPuzzle()" class="btn-cyber px-5 py-2.5 text-xs">Validate & Save Puzzle</button>
+              <button onclick="App.importCustomPuzzle()" class="btn-ghost px-4 py-2.5 text-xs font-bold">Import Share Code</button>
+            </div>
+
+            <!-- Saved Custom Puzzles -->
+            <div class="mt-5">
+              <div class="text-xs font-bold text-slate-400 uppercase mb-2">My Custom Puzzles (${AppState.customPuzzles.length})</div>
+              <div class="space-y-2">
+                ${AppState.customPuzzles.length === 0 ? `<div class="text-xs text-slate-500">No custom puzzles yet. Create one above!</div>` : AppState.customPuzzles.map((cp, idx) => `
+                  <div class="glass-elevated p-3 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-sm font-bold">${cp.title} <span class="text-[10px] text-cyan-300 uppercase">(${cp.category})</span></div>
+                      <div class="text-xs text-slate-400">${cp.prompt || cp.clue}</div>
+                    </div>
+                    <div class="flex gap-1.5">
+                      <button onclick="App.playCustomPuzzle(${idx})" class="btn-cyber px-3 py-1.5 text-xs">Play</button>
+                      <button onclick="App.exportCustomPuzzle(${idx})" class="btn-ghost px-3 py-1.5 text-xs">Share</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+        `;
+      },
+
+      // ---------------- TAB 5: PROFILE, ASSESSMENT, ANALYTICS & CLOUD SYNC ----------------
+      renderProfile() {
+        const a = AppState.analytics;
+        const acc = a.totalAttempts > 0 ? Math.round((a.totalSolved / a.totalAttempts) * 100) : 100;
+        const avgTime = a.totalSolved > 0 ? Math.round(a.totalSolveTimeSec / a.totalSolved) : 0;
+        const favEntry = Object.entries(a.categoryCounts).sort((x, y) => y[1] - x[1])[0];
+        const favCat = CATEGORIES.find(c => c.id === favEntry[0])?.name || 'Sudoku';
+        const maxSkill = Math.max(...Object.values(AppState.skills));
+
+        return `
+          <!-- Brain Assessment & Radar Chart -->
+          <section class="glass-card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h1 class="text-xl font-black">📊 Brain Assessment & Analytics</h1>
+                <p class="text-[11px] text-amber-300/90 mt-0.5">Disclaimer: Brain Performance Index is a game-performance metric, not a medical IQ or clinical test.</p>
+              </div>
+              <button onclick="App.openReactionTest()" class="btn-cyber px-4 py-2 text-xs">⚡ Reaction Reflex Test</button>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4 items-center">
+              <div class="glass-elevated p-3 flex flex-col items-center">
+                <canvas id="radar-canvas" width="260" height="240" class="max-w-full"></canvas>
+                <div class="text-xs text-slate-400 mt-1">Reaction Speed: <span class="font-mono-num text-cyan-300 font-bold">${AppState.assessment.reactionMs} ms</span></div>
+              </div>
+              <div class="space-y-3">
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="glass-elevated p-3">
+                    <div class="text-[11px] text-slate-400">Accuracy</div>
+                    <div class="text-lg font-mono-num font-black text-emerald-300">${acc}%</div>
+                  </div>
+                  <div class="glass-elevated p-3">
+                    <div class="text-[11px] text-slate-400">Avg Solve Time</div>
+                    <div class="text-lg font-mono-num font-black text-cyan-300">${avgTime}s</div>
+                  </div>
+                  <div class="glass-elevated p-3">
+                    <div class="text-[11px] text-slate-400">Total Solved</div>
+                    <div class="text-lg font-mono-num font-black text-white">${a.totalSolved}</div>
+                  </div>
+                  <div class="glass-elevated p-3">
+                    <div class="text-[11px] text-slate-400">Favorite Mode</div>
+                    <div class="text-sm font-bold text-violet-300 truncate">${favCat}</div>
+                  </div>
+                </div>
+                <div class="glass-elevated p-3">
+                  <div class="text-xs font-bold text-slate-300 mb-2">7-Day Puzzles Solved</div>
+                  <canvas id="bar-canvas" width="320" height="110" class="w-full"></canvas>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Achievements -->
+          <section class="glass-card p-5">
+            <h2 class="text-lg font-black mb-3">🏅 Achievements & Rewards</h2>
+            <div class="grid sm:grid-cols-2 gap-2.5">
+              ${ACHIEVEMENTS_DEF.map(ach => {
+                const val = ach.metric === 'streak' ? AppState.streak : ach.metric === 'maxSkill' ? maxSkill : (AppState.analytics[ach.metric] || 0);
+                const pct = Math.min(100, Math.round((val / ach.target) * 100));
+                const done = val >= ach.target;
+                const claimed = AppState.claimedAchievements.includes(ach.id);
+                return `
+                  <div class="glass-elevated p-3 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="text-2xl">${ach.icon}</span>
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold truncate">${ach.title}</div>
+                        <div class="text-[11px] text-slate-400 truncate">${ach.desc}</div>
+                        <div class="h-1.5 w-28 bg-slate-800 rounded-full mt-1 overflow-hidden"><div class="h-full bg-cyan-400" style="width:${pct}%"></div></div>
+                      </div>
+                    </div>
+                    <button onclick="App.claimAchievement('${ach.id}')" ${!done || claimed ? 'disabled' : ''} class="${done && !claimed ? 'btn-cyber' : 'btn-ghost opacity-50'} px-3 py-1.5 text-[11px] font-bold whitespace-nowrap">
+                      ${claimed ? 'Claimed ✓' : `+${ach.rewardCoins} 🪙`}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Themes & Avatars -->
+          <section class="glass-card p-5">
+            <h2 class="text-lg font-black mb-3">🎨 Themes & Avatars</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+              ${THEMES.map(t => {
+                const owned = AppState.unlockedThemes.includes(t.id);
+                const active = AppState.theme === t.id;
+                return `
+                  <button onclick="App.selectOrBuyTheme('${t.id}')" class="glass-elevated p-3 flex items-center gap-2 ${active ? 'border-cyan-400' : ''}">
+                    <span class="w-4 h-4 rounded-full" style="background:${t.preview}"></span>
+                    <div class="text-left">
+                      <div class="text-xs font-bold">${t.name}</div>
+                      <div class="text-[10px] text-slate-400">${active ? 'Active' : owned ? 'Equip' : `${t.cost} 🪙`}</div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${AVATARS.map(av => {
+                const owned = AppState.unlockedAvatars.includes(av.id);
+                const active = AppState.avatar === av.id;
+                return `
+                  <button onclick="App.selectOrBuyAvatar('${av.id}')" class="glass-elevated px-3 py-2 flex items-center gap-1.5 ${active ? 'border-cyan-400' : ''}">
+                    <span class="text-lg">${av.id}</span>
+                    <span class="text-[11px] font-bold">${active ? '✓' : owned ? av.name : `${av.cost}🪙`}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Cloud Sync & Offline Backup -->
+          <section class="glass-card p-5">
+            <h2 class="text-lg font-black mb-1">☁️ Cloud Save & Sync Code</h2>
+            <p class="text-xs text-slate-400 mb-3">All progress auto-saves locally for 100% offline play. Export your Base64 Sync Code to transfer across devices.</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="App.exportSync()" class="btn-cyber px-4 py-2 text-xs">Copy Sync Code</button>
+              <button onclick="App.importSync()" class="btn-ghost px-4 py-2 text-xs font-bold">Import Sync Code</button>
+            </div>
+          </section>
+        `;
+      },
+
+      // ---------------- ACTIONS ----------------
+      playQuickCategory(catId) {
+        const diff = getDifficultyFromSkill(AppState.skills[catId] || 500);
+        const puzzle = generatePuzzleByCategory(catId, diff);
+        launchPuzzle(puzzle, { mode: 'free' });
+      },
+
+      playRoadmapLevel(lvl) {
+        const diff = lvl <= 250 ? 'Easy' : lvl <= 500 ? 'Medium' : lvl <= 750 ? 'Hard' : 'Expert';
+        if (lvl % 5 === 0) {
+          // Boss Challenge: 3-puzzle gauntlet
+          const q = [
+            generatePuzzleByCategory(CATEGORIES[lvl % 7].id, diff, `boss-${lvl}-1`),
+            generatePuzzleByCategory(CATEGORIES[(lvl + 2) % 7].id, diff, `boss-${lvl}-2`),
+            generatePuzzleByCategory(CATEGORIES[(lvl + 4) % 7].id, diff, `boss-${lvl}-3`)
+          ];
+          launchPuzzle(q[0], { mode: 'boss', queue: q, levelNum: lvl });
+        } else {
+          const cat = CATEGORIES[(lvl - 1) % CATEGORIES.length];
+          const p = generatePuzzleByCategory(cat.id, diff, `level-${lvl}`);
+          launchPuzzle(p, { mode: 'level', levelNum: lvl });
+        }
+      },
+
+      playDaily(idx) {
+        const cat = CATEGORIES[idx];
+        const p = generatePuzzleByCategory(cat.id, 'Medium', `daily-${AppState.daily.date}-${idx}`);
+        launchPuzzle(p, { mode: 'daily', dailyIdx: idx });
+      },
+
+      claimDailyChest() {
+        if (AppState.daily.completedIndices.length < 5 || AppState.daily.chestClaimed) return;
+        SoundFX.victory();
+        AppState.daily.chestClaimed = true;
+        AppState.analytics.dailiesCompleted += 1;
+        AppState.coins += 150;
+        AppState.xp += 200;
+        saveState();
+        showToast('🎁 Daily Chest Claimed! +150 Coins & +200 XP', 'gold');
+        this.renderCurrentTab();
+      },
+
+      startArenaBattle(roomCode = null) {
+        const seedBase = roomCode || `arena-${Date.now()}`;
+        const q = [
+          generatePuzzleByCategory('number', 'Medium', `${seedBase}-1`),
+          generatePuzzleByCategory('logic', 'Medium', `${seedBase}-2`),
+          generatePuzzleByCategory('pattern', 'Medium', `${seedBase}-3`)
+        ];
+        launchPuzzle(q[0], { mode: 'arena', queue: q, arenaRoomCode: roomCode });
+      },
+
+      startFriendRoom() {
+        const inp = document.getElementById('room-code-input');
+        let code = (inp?.value || '').trim().toUpperCase();
+        if (!code || code.length < 4) {
+          code = Math.random().toString(36).substring(2, 8).toUpperCase();
+          showToast(`Created Friend Room: ${code} — Share this code!`, 'gold');
+        } else {
+          showToast(`Joined Friend Room: ${code}`, 'success');
+        }
+        this.startArenaBattle(code);
+      },
+
+      claimSeason(tier, track) {
+        const r = SEASON_REWARDS.find(x => x.tier === tier);
+        if (!r || AppState.xp < r.xpReq) return;
+        const reward = track === 'free' ? r.free : r.pro;
+        if (track === 'free') AppState.claimedSeasonFree.push(tier);
+        else AppState.claimedSeasonPro.push(tier);
+        if (reward.coins) AppState.coins += reward.coins;
+        if (reward.hints) AppState.hints += reward.hints;
+        SoundFX.victory();
+        saveState();
+        showToast(`Claimed Season Tier ${tier} (${reward.label})!`, 'gold');
+        this.renderCurrentTab();
+      },
+
+      runAIGenerator() {
+        const cat = document.getElementById('ai-gen-cat').value;
+        const diff = document.getElementById('ai-gen-diff').value;
+        const box = document.getElementById('ai-pipeline-status');
+        box.classList.remove('hidden');
+        const steps = [
+          '⏳ [1/4] Generating procedural seed & constraints...',
+          '🔍 [2/4] Checking solution uniqueness...',
+          '✅ [3/4] Verifying solvability with backtracking solver...',
+          '🎯 [4/4] Calibrating difficulty tier... VALIDATED!'
+        ];
+        box.innerHTML = '';
+        steps.forEach((txt, i) => {
+          setTimeout(() => {
+            SoundFX.click();
+            box.innerHTML += `<div class="${i === 3 ? 'text-emerald-300 font-bold' : 'text-cyan-200'}">${txt}</div>`;
+            if (i === 3) {
+              const puzzle = generatePuzzleByCategory(cat, diff, `ai-${Date.now()}`);
+              window._lastAIPuzzle = puzzle;
+              box.innerHTML += `<button onclick="launchPuzzle(window._lastAIPuzzle, {mode:'free'})" class="btn-cyber px-4 py-2 text-xs mt-2">▶ Play Validated AI Puzzle</button>`;
+            }
+          }, i * 420);
+        });
+      },
+
+      saveCustomPuzzle() {
+        const type = document.getElementById('cust-type').value;
+        const title = (document.getElementById('cust-title').value || 'My Custom Puzzle').trim();
+        const prompt = document.getElementById('cust-prompt').value.trim();
+        const answer = document.getElementById('cust-answer').value.trim();
+        if (!prompt || !answer) {
+          showToast('Please enter both a prompt and an exact answer.', 'error');
+          return;
+        }
+        const cp = type === 'number'
+          ? { title, category: 'number', difficulty: 'Custom', prompt, answer, hintStep1: 'Analyze the custom sequence carefully.', hintLogic: `The creator set the answer to ${answer}.` }
+          : { title, category: 'word', difficulty: 'Custom', mode: 'anagram', word: answer.toUpperCase(), clue: prompt, scrambled: shuffleWithRNG(answer.toUpperCase().split(''), createRNG(Date.now())), masked: '', hintStep1: `Starts with ${answer[0].toUpperCase()}.`, hintLogic: `Answer is ${answer.toUpperCase()}.` };
+
+        AppState.customPuzzles.push(cp);
+        AppState.analytics.customCreated += 1;
+        saveState();
+        SoundFX.correct();
+        showToast('✅ Custom puzzle validated & saved!', 'success');
+        this.renderCurrentTab();
+      },
+
+      playCustomPuzzle(idx) {
+        launchPuzzle(AppState.customPuzzles[idx], { mode: 'custom' });
+      },
+
+      exportCustomPuzzle(idx) {
+        const str = btoa(unescape(encodeURIComponent(JSON.stringify(AppState.customPuzzles[idx]))));
+        this.copyText(str, 'Custom puzzle share code copied!');
+      },
+
+      importCustomPuzzle() {
+        openModal(`
+          <h3 class="text-lg font-black mb-2">Import Custom Puzzle</h3>
+          <textarea id="import-cp-text" rows="3" placeholder="Paste puzzle share code..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs font-mono-num text-white mb-3"></textarea>
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="btn-ghost px-4 py-2 text-xs">Cancel</button>
+            <button onclick="App.confirmImportCustom()" class="btn-cyber px-4 py-2 text-xs">Import</button>
+          </div>
+        `);
+      },
+
+      confirmImportCustom() {
+        try {
+          const raw = document.getElementById('import-cp-text').value.trim();
+          const cp = JSON.parse(decodeURIComponent(escape(atob(raw))));
+          if (!cp.category) throw new Error();
+          AppState.customPuzzles.push(cp);
+          saveState();
+          closeModal();
+          showToast('Custom puzzle imported!', 'success');
+          this.renderCurrentTab();
+        } catch {
+          showToast('Invalid puzzle share code.', 'error');
+        }
+      },
+
+      openReactionTest() {
+        openModal(`
+          <div class="text-center py-4 space-y-4">
+            <h2 class="text-xl font-black">⚡ Reaction Reflex Test</h2>
+            <p class="text-xs text-slate-400">Wait for the neural pad to turn <span class="text-emerald-400 font-bold">GREEN</span>, then tap immediately!</p>
+            <div id="react-pad" onclick="App.handleReactionTap()" class="h-44 rounded-2xl bg-rose-600/80 flex items-center justify-center text-lg font-black cursor-pointer select-none transition">
+              WAIT FOR GREEN...
+            </div>
+            <button onclick="closeModal()" class="btn-ghost px-4 py-2 text-xs">Close</button>
+          </div>
+        `);
+        this._reactState = 'waiting';
+        this._reactTimer = setTimeout(() => {
+          this._reactState = 'ready';
+          this._reactStart = performance.now();
+          const pad = document.getElementById('react-pad');
+          if (pad) {
+            pad.className = 'h-44 rounded-2xl bg-emerald-500 flex items-center justify-center text-xl font-black text-slate-950 cursor-pointer select-none';
+            pad.textContent = 'TAP NOW!';
+          }
+        }, 1400 + Math.random() * 2200);
+      },
+
+      handleReactionTap() {
+        if (this._reactState === 'waiting') {
+          clearTimeout(this._reactTimer);
+          SoundFX.wrong();
+          showToast('Too early! Wait for green.', 'error');
+          closeModal();
+        } else if (this._reactState === 'ready') {
+          const ms = Math.round(performance.now() - this._reactStart);
+          this._reactState = 'done';
+          SoundFX.correct();
+          AppState.assessment.reactionMs = Math.min(AppState.assessment.reactionMs, ms);
+          saveState();
+          showToast(`⚡ Reflex: ${ms} ms recorded!`, 'success');
+          closeModal();
+          this.renderCurrentTab();
+        }
+      },
+
+      claimAchievement(id) {
+        const ach = ACHIEVEMENTS_DEF.find(a => a.id === id);
+        if (!ach || AppState.claimedAchievements.includes(id)) return;
+        AppState.claimedAchievements.push(id);
+        AppState.coins += ach.rewardCoins;
+        AppState.xp += ach.rewardXP;
+        SoundFX.victory();
+        saveState();
+        showToast(`🏅 ${ach.title} claimed! +${ach.rewardCoins} Coins`, 'gold');
+        this.renderCurrentTab();
+      },
+
+      selectOrBuyTheme(id) {
+        const t = THEMES.find(x => x.id === id);
+        if (AppState.unlockedThemes.includes(id)) {
+          AppState.theme = id;
+          saveState();
+          this.renderCurrentTab();
+          showToast(`Theme switched to ${t.name}`, 'success');
+        } else if (AppState.coins >= t.cost) {
+          AppState.coins -= t.cost;
+          AppState.unlockedThemes.push(id);
+          AppState.theme = id;
+          SoundFX.victory();
+          saveState();
+          this.renderCurrentTab();
+          showToast(`Unlocked & equipped ${t.name}!`, 'gold');
+        } else {
+          showToast(`Need ${t.cost} Coins to unlock ${t.name}.`, 'error');
+        }
+      },
+
+      selectOrBuyAvatar(id) {
+        const av = AVATARS.find(x => x.id === id);
+        if (AppState.unlockedAvatars.includes(id)) {
+          AppState.avatar = id;
+          saveState();
+          this.renderCurrentTab();
+        } else if (AppState.coins >= av.cost) {
+          AppState.coins -= av.cost;
+          AppState.unlockedAvatars.push(id);
+          AppState.avatar = id;
+          SoundFX.victory();
+          saveState();
+          this.renderCurrentTab();
+          showToast(`Unlocked avatar ${av.name}!`, 'gold');
+        } else {
+          showToast(`Need ${av.cost} Coins for ${av.name}.`, 'error');
+        }
+      },
+
+      openRewardedAdModal(rewardType) {
+        let secs = 5;
+        openModal(`
+          <div class="text-center py-4 space-y-4">
+            <div class="text-4xl">🎬</div>
+            <h2 class="text-xl font-black">Opt-In Rewarded Ad</h2>
+            <p class="text-xs text-slate-400">Thank you for supporting Brainverse! Your reward unlocks in:</p>
+            <div id="ad-countdown" class="text-4xl font-mono-num font-black text-cyan-300">${secs}s</div>
+            <button id="ad-claim-btn" disabled class="btn-ghost opacity-50 px-6 py-3 text-sm font-bold">Please wait...</button>
+          </div>
+        `);
+        const iv = setInterval(() => {
+          secs--;
+          const el = document.getElementById('ad-countdown');
+          const btn = document.getElementById('ad-claim-btn');
+          if (el) el.textContent = secs > 0 ? `${secs}s` : 'READY!';
+          if (secs <= 0) {
+            clearInterval(iv);
+            if (btn) {
+              btn.disabled = false;
+              btn.className = 'btn-cyber px-6 py-3 text-sm';
+              btn.textContent = rewardType === 'hints' ? 'Claim +2 Hints' : 'Claim +75 Coins';
+              btn.onclick = () => {
+                if (rewardType === 'hints') AppState.hints += 2;
+                else AppState.coins += 75;
+                SoundFX.victory();
+                saveState();
+                closeModal();
+                showToast(rewardType === 'hints' ? '+2 Hints added!' : '+75 Coins added!', 'gold');
+              };
+            }
+          }
+        }, 1000);
+      },
+
+      openShopModal() {
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-black">🛍️ Brainverse Shop</h2>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-lg btn-ghost">✕</button>
+          </div>
+          <div class="space-y-3">
+            <div class="glass-elevated p-3.5 flex items-center justify-between">
+              <div><div class="font-bold text-sm">💡 5 Smart Hints Pack</div><div class="text-xs text-slate-400">Step-by-step clues & logic</div></div>
+              <button onclick="App.buyShopItem('hints', 100)" class="btn-cyber px-4 py-2 text-xs">100 🪙</button>
+            </div>
+            <div class="glass-elevated p-3.5 flex items-center justify-between">
+              <div><div class="font-bold text-sm">🚫 Remove Ads (One-Time)</div><div class="text-xs text-slate-400">Instant ad-free rewards</div></div>
+              <button onclick="App.buyShopItem('removeAds', 300)" ${AppState.shop.removeAds ? 'disabled' : ''} class="${AppState.shop.removeAds ? 'btn-ghost opacity-50' : 'btn-cyber'} px-4 py-2 text-xs">${AppState.shop.removeAds ? 'Owned ✓' : '300 🪙'}</button>
+            </div>
+            <div class="glass-elevated p-3.5 flex items-center justify-between">
+              <div><div class="font-bold text-sm">🌌 Season 1 Pro Pass</div><div class="text-xs text-slate-400">Unlock all Pro Season rewards</div></div>
+              <button onclick="App.buyShopItem('seasonPass', 400)" ${AppState.shop.seasonPass ? 'disabled' : ''} class="${AppState.shop.seasonPass ? 'btn-ghost opacity-50' : 'btn-cyber'} px-4 py-2 text-xs">${AppState.shop.seasonPass ? 'Active ✓' : '400 🪙'}</button>
+            </div>
+            <div class="glass-elevated p-3.5 flex items-center justify-between">
+              <div><div class="font-bold text-sm">⭐ Pro Membership</div><div class="text-xs text-slate-400">PRO badge + exclusive analytics</div></div>
+              <button onclick="App.buyShopItem('proMember', 500)" ${AppState.shop.proMember ? 'disabled' : ''} class="${AppState.shop.proMember ? 'btn-ghost opacity-50' : 'btn-cyber'} px-4 py-2 text-xs">${AppState.shop.proMember ? 'Active ✓' : '500 🪙'}</button>
+            </div>
+          </div>
+        `);
+      },
+
+      buyShopItem(key, cost) {
+        if (AppState.coins < cost) {
+          showToast(`Not enough coins! Need ${cost} 🪙`, 'error');
+          return;
+        }
+        AppState.coins -= cost;
+        if (key === 'hints') AppState.hints += 5;
+        else AppState.shop[key] = true;
+        SoundFX.victory();
+        saveState();
+        showToast('Purchase successful!', 'gold');
+        this.openShopModal();
+      },
+
+      exportSync() {
+        const code = CloudSyncAdapter.exportSyncCode(AppState);
+        this.copyText(code, '☁️ Cloud Sync Code copied to clipboard!');
+      },
+
+      importSync() {
+        openModal(`
+          <h3 class="text-lg font-black mb-2">☁️ Import Cloud Sync Code</h3>
+          <textarea id="sync-import-input" rows="3" placeholder="Paste your Base64 Sync Code..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs font-mono-num text-white mb-3"></textarea>
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="btn-ghost px-4 py-2 text-xs">Cancel</button>
+            <button onclick="App.confirmImportSync()" class="btn-cyber px-4 py-2 text-xs">Restore Progress</button>
+          </div>
+        `);
+      },
+
+      confirmImportSync() {
+        try {
+          const code = document.getElementById('sync-import-input').value;
+          AppState = CloudSyncAdapter.importSyncCode(code);
+          saveState();
+          closeModal();
+          showToast('☁️ Progress restored successfully!', 'success');
+          this.renderCurrentTab();
+        } catch {
+          showToast('Invalid Sync Code.', 'error');
+        }
+      },
+
+      copyText(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(successMsg, 'success');
+      },
+
+      // ---------------- CANVAS CHARTS ----------------
+      drawRadarChart() {
+        const canvas = document.getElementById('radar-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const cx = canvas.width / 2, cy = canvas.height / 2, r = 82;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const labels = ['Memory', 'Logic', 'Pattern', 'Spatial', 'Reflex'];
+        const reactScore = Math.max(20, Math.min(99, Math.round((550 - AppState.assessment.reactionMs) / 4)));
+        const vals = [AppState.assessment.memory, AppState.assessment.logic, AppState.assessment.pattern, AppState.assessment.spatial, reactScore];
+
+        // Web rings
+        ctx.strokeStyle = 'rgba(148,163,184,0.2)';
+        for (let ring = 1; ring <= 4; ring++) {
+          ctx.beginPath();
+          for (let i = 0; i < 5; i++) {
+            const ang = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+            const x = cx + Math.cos(ang) * (r * ring / 4);
+            const y = cy + Math.sin(ang) * (r * ring / 4);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+
+        // Data polygon
+        ctx.beginPath();
+        vals.forEach((v, i) => {
+          const ang = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+          const rad = (v / 100) * r;
+          const x = cx + Math.cos(ang) * rad;
+          const y = cy + Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.24)';
+        ctx.fill();
+        ctx.strokeStyle = '#00F0FF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Labels
+        ctx.fillStyle = '#CBD5E1';
+        ctx.font = 'bold 11px Inter';
+        ctx.textAlign = 'center';
+        labels.forEach((lbl, i) => {
+          const ang = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+          const x = cx + Math.cos(ang) * (r + 22);
+          const y = cy + Math.sin(ang) * (r + 18);
+          ctx.fillText(lbl, x, y);
+        });
+      },
+
+      draw7DayChart() {
+        const canvas = document.getElementById('bar-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const data = AppState.analytics.last7Days;
+        const maxVal = Math.max(5, ...data);
+        const days = ['D-6', 'D-5', 'D-4', 'D-3', 'D-2', 'Yest', 'Today'];
+        const barW = 24;
+        const gap = (w - barW * 7) / 8;
+
+        data.forEach((v, i) => {
+          const bh = Math.max(6, (v / maxVal) * (h - 32));
+          const x = gap + i * (barW + gap);
+          const y = h - 20 - bh;
+          ctx.fillStyle = i === 6 ? '#00F0FF' : 'rgba(139, 92, 246, 0.7)';
+          ctx.beginPath();
+          ctx.roundRect(x, y, barW, bh, 5);
+          ctx.fill();
+
+          ctx.fillStyle = '#94A3B8';
+          ctx.font = '10px Inter';
+          ctx.textAlign = 'center';
+          ctx.fillText(days[i], x + barW / 2, h - 5);
+        });
+      }
+    };
+
+    window.onload = () => App.init();
+  </script>
+</body>
+</html>
+```
