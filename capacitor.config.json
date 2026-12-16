@@ -1,0 +1,8 @@
+{
+  "appId": "com.brainverse.game",
+  "appName": "BRAINVERSE",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#05070e"
+  }
+}
